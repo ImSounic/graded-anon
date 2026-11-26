@@ -44,3 +44,28 @@ def load_tab(split: str) -> list[TabDocument]:
         )
         for d in raw
     ]
+
+
+# TAB dev is split once, by a fixed seed, into a half for prompt and threshold tuning
+# and a half used only for conformal calibration. The split is committed so every
+# run and every team member uses the same documents.
+DEV_SPLIT_PATH = DATA_DIR / "splits" / "tab_dev_split.json"
+DEV_SPLIT_SEED = 20261126
+
+
+def make_dev_split(seed: int = DEV_SPLIT_SEED) -> dict[str, list[str]]:
+    import random
+
+    ids = sorted(d.doc_id for d in load_tab("dev"))
+    random.Random(seed).shuffle(ids)
+    half = len(ids) // 2
+    return {"seed": seed, "dev_tune": sorted(ids[:half]), "dev_calib": sorted(ids[half:])}
+
+
+def load_tab_dev_part(part: str) -> list[TabDocument]:
+    """Documents of the `dev_tune` or `dev_calib` half of TAB dev."""
+    split = json.loads(DEV_SPLIT_PATH.read_text())
+    if part not in ("dev_tune", "dev_calib"):
+        raise ValueError(f"unknown dev part {part!r}")
+    wanted = set(split[part])
+    return [d for d in load_tab("dev") if d.doc_id in wanted]

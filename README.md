@@ -25,13 +25,41 @@ uv run python scripts/run_baseline_tab.py gliner --split test --threshold 0.3
 
 Outputs go to `results/runs/` (ignored by git); the summary table is [`results/tables/baselines_tab_test.md`](results/tables/baselines_tab_test.md).
 
+## LLM detector
+
+Talks to any OpenAI-compatible server: `llama-server` on a laptop for development, vLLM on the
+EEMCS-HPC cluster for reported runs ([`scripts/hpc/llm_tab.sbatch`](scripts/hpc/llm_tab.sbatch)).
+The model returns strings under a JSON schema, which are matched back to the text; token
+log-probabilities give each span a confidence for routing. Prompts are versioned in
+`src/anon/llm/prompts/`.
+
+Laptop (Arch): install the runtime once, then start a server (downloads ~5.7 GB the first time):
+
+```bash
+sudo pacman -S llama-cpp ggml-cuda
+```
+
+```bash
+llama-server -hf unsloth/Qwen3.5-9B-GGUF:Q4_K_M --port 8080 -c 16384 -ngl 99 --jinja
+```
+
+Then, in another terminal:
+
+```bash
+uv run python scripts/run_llm_tab.py --model qwen3.5-9b --part dev_tune --limit 3 --no-bert
+```
+
+TAB dev is split once into `dev_tune` (63 docs, prompts and settings) and `dev_calib`
+(64 docs, conformal calibration only); the split is in `data/splits/tab_dev_split.json`.
+
 ## Layout
 
 ```
 src/anon/data/       dataset loaders (TAB so far)
-src/anon/detectors/  detectors with a shared Span type (Presidio, spaCy NER, GLiNER)
+src/anon/detectors/  detectors with a shared Span type (Presidio, spaCy NER, GLiNER, LLM)
+src/anon/llm/        chat client and versioned prompts
 src/anon/eval/       wrapper around TAB's official evaluation.py
-scripts/             runnable experiments and data download
+scripts/             runnable experiments, data download, HPC job scripts
 results/tables/      summarised results that go into the paper
 docs/                plan, decisions, proposal, paper outline, research notes
 ```
