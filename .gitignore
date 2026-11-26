@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Data and models are downloaded by scripts, never committed
+data/raw/
+data/processed/
+models/
+hf_cache/
+
+# Run outputs (keep only summarised results under results/tables)
+results/runs/
+*.log
+
+# LaTeX build files
+*.aux
+*.out
+*.synctex.gz
