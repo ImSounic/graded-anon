@@ -20,6 +20,14 @@ dependencies = [
 [project.optional-dependencies]
 # Needed only for TAB's BERT-weighted precision (WP)
 bert = ["torch>=2.7", "transformers>=4.44"]
+# NER baselines: spaCy's RoBERTa model (TAB's "Neural NER" row) and GLiNER
+baselines = [
+    "torch>=2.7",
+    "spacy-curated-transformers>=0.2",
+    "en_core_web_trf @ https://github.com/explosion/spacy-models/releases/download/en_core_web_trf-3.8.0/en_core_web_trf-3.8.0-py3-none-any.whl",
+    "gliner>=0.2.16",
+    "protobuf>=4",  # transformers needs it to read GLiNER's SentencePiece tokenizer
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6"]

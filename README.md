@@ -9,24 +9,27 @@ Plan and scope: [`docs/PLAN.md`](docs/PLAN.md) · decisions: [`docs/DECISIONS.md
 Requires [uv](https://docs.astral.sh/uv/). Python 3.12 is pinned in `.python-version`.
 
 ```bash
-uv sync --extra bert          # dependencies, spaCy models, PyTorch for TAB's weighted precision
+uv sync --extra bert --extra baselines   # + PyTorch (TAB weighted precision), spaCy RoBERTa, GLiNER
 scripts/download_data.sh      # public datasets into data/raw (not committed)
 ```
 
-## Reproduce the Presidio baseline on TAB (milestone M0)
+## Baselines on TAB
 
 ```bash
-uv run python scripts/run_presidio_tab.py --split test --variant default
-uv run python scripts/run_presidio_tab.py --split test --variant with_org
+uv run python scripts/run_baseline_tab.py presidio_default --split test
+uv run python scripts/run_baseline_tab.py presidio_with_org --split test
+uv run python scripts/run_baseline_tab.py spacy_trf --split test
+uv run python scripts/run_baseline_tab.py spacy_lg --split test
+uv run python scripts/run_baseline_tab.py gliner --split test --threshold 0.4
 ```
 
-Outputs go to `results/runs/` (ignored by git); summarised numbers are kept in `results/tables/`.
+Outputs go to `results/runs/` (ignored by git); the summary table is [`results/tables/baselines_tab_test.md`](results/tables/baselines_tab_test.md).
 
 ## Layout
 
 ```
 src/anon/data/       dataset loaders (TAB so far)
-src/anon/detectors/  detectors with a shared Span type (Presidio so far)
+src/anon/detectors/  detectors with a shared Span type (Presidio, spaCy NER, GLiNER)
 src/anon/eval/       wrapper around TAB's official evaluation.py
 scripts/             runnable experiments and data download
 results/tables/      summarised results that go into the paper
