@@ -20,7 +20,7 @@ uv run python scripts/run_baseline_tab.py presidio_default --split test
 uv run python scripts/run_baseline_tab.py presidio_with_org --split test
 uv run python scripts/run_baseline_tab.py spacy_trf --split test
 uv run python scripts/run_baseline_tab.py spacy_lg --split test
-uv run python scripts/run_baseline_tab.py gliner --split test --threshold 0.4
+uv run python scripts/run_baseline_tab.py gliner --split test --threshold 0.3
 ```
 
 Outputs go to `results/runs/` (ignored by git); the summary table is [`results/tables/baselines_tab_test.md`](results/tables/baselines_tab_test.md).

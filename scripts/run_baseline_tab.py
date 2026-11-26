@@ -5,7 +5,7 @@ Usage:
     uv run python scripts/run_baseline_tab.py presidio_with_org
     uv run python scripts/run_baseline_tab.py spacy_trf          # TAB's "Neural NER" row
     uv run python scripts/run_baseline_tab.py spacy_lg
-    uv run python scripts/run_baseline_tab.py gliner --threshold 0.3
+    uv run python scripts/run_baseline_tab.py gliner --threshold 0.3       # dev-selected
 Add --no-bert to skip the BERT-weighted precision (WP), --limit N for a quick check.
 """
 
