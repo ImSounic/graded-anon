@@ -5,12 +5,13 @@
 #   sbatch scripts/hpc/llm_tab.sbatch Qwen/Qwen3.5-9B dev_tune
 #   sbatch scripts/hpc/llm_tab.sbatch google/gemma-4-12B-it test
 #
-# One-time setup in the cluster home (see docs/HPC.md):
-#   uv in ~/.local/bin; project at ~/projects/ap-nlp with `uv sync` (no extras: no PyTorch,
-#   so runs here use --no-bert and WP is added later by replaying on a machine with it);
-#   vLLM in its own environment ~/vllm-env; weights in $HF_HOME (default ~/hf_cache).
+# One-time setup (see docs/HPC.md): weights in $HF_HOME (default ~/hf_cache), and the two
+# environment archives in ~/envs built by scripts/hpc/build_envs.sh on the head node.
+# Compute nodes have no internet and importing from NFS is very slow, so each job unpacks
+# the archives to the node's local disk (kept there for later jobs on the same node).
+# The project env has no PyTorch, so runs here use --no-bert; WP is added by replaying.
 #SBATCH --job-name=anon-llm
-#SBATCH --partition=main  # `students` only admits the students account; main admits all
+#SBATCH --partition=dmb  # see DECISIONS 2026-11-27; `students` only admits the students account
 #SBATCH --gres=gpu:lovelace:1  # L40 or L40S (48 GB): one GPU class for comparable timings
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=48G
@@ -21,15 +22,30 @@ set -euo pipefail
 MODEL=${1:?model id, e.g. Qwen/Qwen3.5-9B}
 PART=${2:-dev_tune}
 shift $(( $# < 2 ? $# : 2 ))
-VLLM_ENV=${VLLM_ENV:-$HOME/vllm-env}
 PORT=$(python3 -c 'import socket; s = socket.socket(); s.bind(("", 0)); print(s.getsockname()[1])')
 export HF_HOME=${HF_HOME:-$HOME/hf_cache}
 export PATH=$HOME/.local/bin:$PATH
+# Compute nodes may have no internet: use only the weights already in $HF_HOME
+# (download them on the head node first). UTF-8 so vLLM's log banner does not crash logging.
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 LANG=C.UTF-8 LC_ALL=C.UTF-8 PYTHONIOENCODING=utf-8
 
 cd "${SLURM_SUBMIT_DIR:-.}"
 mkdir -p results/runs
+echo "node $(hostname), job $SLURM_JOB_ID, model $MODEL, part $PART"
+nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
 
-"$VLLM_ENV/bin/vllm" serve "$MODEL" --port "$PORT" --max-model-len 16384 \
+LOCAL=/local/$USER/anon  # must match build_envs.sh: the environments contain this path
+mkdir -p "$LOCAL"
+unpack() {  # unpack $HOME/envs/$1.tar.zst unless this node already has that version
+  local src=$HOME/envs/$1.tar.zst stamp=$LOCAL/$1.stamp
+  if [ ! -f "$stamp" ] || [ "$src" -nt "$stamp" ]; then
+    rm -rf "${LOCAL:?}/$1" && zstd -dc "$src" | tar -C "$LOCAL" -xf - && touch "$stamp"
+  fi
+}
+( flock 9; unpack vllm-env; unpack project-env ) 9> "$LOCAL/.unpack.lock"
+echo "environments ready after $SECONDS s"
+
+"$LOCAL/vllm-env/bin/vllm" serve "$MODEL" --port "$PORT" --max-model-len 16384 \
   --gpu-memory-utilization 0.90 --seed 0 --max-logprobs 5 \
   --limit-mm-per-prompt '{"image": 0, "video": 0}' \
   > "results/runs/vllm-$SLURM_JOB_ID.log" 2>&1 &
@@ -37,13 +53,13 @@ SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
 
 READY=0
-for _ in $(seq 1 180); do  # wait up to 15 minutes for the model to load
+for _ in $(seq 1 360); do  # up to 30 min: the first start also compiles kernels
   if curl -sf "http://localhost:$PORT/health" > /dev/null; then READY=1; break; fi
   kill -0 $SERVER 2>/dev/null || { echo "vLLM exited; see results/runs/vllm-$SLURM_JOB_ID.log"; exit 1; }
   sleep 5
 done
-[ "$READY" = 1 ] || { echo "vLLM not ready after 15 min; see results/runs/vllm-$SLURM_JOB_ID.log"; exit 1; }
-
+[ "$READY" = 1 ] || { echo "vLLM not ready after 30 min; see results/runs/vllm-$SLURM_JOB_ID.log"; exit 1; }
+echo "vLLM ready after $SECONDS s"
 nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv
-uv run python scripts/run_llm_tab.py --model "$MODEL" --part "$PART" \
+"$LOCAL/project-env/bin/python" scripts/run_llm_tab.py --model "$MODEL" --part "$PART" \
   --base-url "http://localhost:$PORT/v1" --no-bert "$@"

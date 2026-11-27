@@ -16,13 +16,19 @@ Copy the project from a laptop (the repo has no shared remote yet):
 rsync -az --delete --exclude .venv --exclude data/raw --exclude results/runs ./ hpc:projects/ap-nlp/
 ```
 
-Then on the cluster:
+Then on the cluster head node (it has internet; compute nodes do not):
 
 ```bash
-cd ~/projects/ap-nlp && uv sync && scripts/download_data.sh   # project env, no PyTorch
-uv venv -p 3.12 ~/vllm-env && uv pip install -p ~/vllm-env vllm  # separate env: vLLM pins its own PyTorch
-uvx --from huggingface_hub hf download Qwen/Qwen3.5-9B          # ~19 GB into ~/hf_cache
+cd ~/projects/ap-nlp && scripts/download_data.sh
+uvx --from huggingface_hub hf download Qwen/Qwen3.5-9B   # ~19 GB into ~/hf_cache
+scripts/hpc/build_envs.sh                                # vLLM + project envs -> ~/envs/*.tar.zst
 ```
+
+Why the archives: importing Python packages from an environment on the NFS home took about
+30 minutes per job (file-by-file network latency), and compute nodes cannot install from
+PyPI. `build_envs.sh` builds both environments on the head node's `/local/$USER/anon` with
+the system Python and packs them; each job unpacks them to the same path on its node.
+Rebuild the archives after changing `uv.lock` or the vLLM version.
 
 ## Running
 
@@ -43,6 +49,8 @@ uv run python scripts/run_llm_tab.py --model Qwen/Qwen3.5-9B --part dev_tune --r
 
 ## Notes
 
-- Jobs go to partition `main`, which admits every account. `students` only admits the Slurm account `students`, which our s-number accounts may not have (check with `sacctmgr show assoc user=$USER`). The job asks for one Lovelace GPU (L40 or L40S, 48 GB) so all reported timings come from one GPU class.
+- Jobs go to partition `dmb` (Sounic's research-group account). `students` only admits the Slurm account `students` and `main` had multi-day queues. The job asks for one Lovelace GPU (L40 or L40S, 48 GB) so all reported timings come from one GPU class; smoke tests can override with `--gres=gpu:1 --constraint="l40|l40s|a40|rtx6000pro"`.
+- On `dmb`, batch jobs that request no GPU are killed at start (exit signal 53); `srun` without a GPU works.
+- The home quota counts files as well as bytes; environments and caches use many files.
 - Qwen3.5 and Gemma 4 are vision-language models; the job turns image and video inputs off (`--limit-mm-per-prompt`) so no memory goes to the vision encoder.
 - To verify: whether vLLM's default `raw_logprobs` mode reports probabilities before or after the JSON grammar mask. It matters most for the enum fields (type, DIRECT/QUASI); the span-text score (`p_first`) is little affected because the grammar allows almost any token inside a string.
