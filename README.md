@@ -46,8 +46,13 @@ llama-server -hf unsloth/Qwen3.5-9B-GGUF:Q4_K_M --port 8080 -c 16384 -ngl 99 --j
 Then, in another terminal:
 
 ```bash
-uv run python scripts/run_llm_tab.py --model qwen3.5-9b --part dev_tune --limit 3 --no-bert
+uv run python scripts/run_llm_tab.py --model qwen3.5-9b --part dev_tune --limit 3 --no-bert --prompt v3
 ```
+
+Strings the model lists are masked everywhere in the document (`_doc` runs); add `--chunk-only`
+to mask them only in the chunk that listed them. Generic roles and legal references the model
+lists ("the applicant", "Article 6 § 1") are dropped (`_filt` runs); `--no-filter` keeps them.
+Reported runs are on the cluster (`docs/HPC.md`).
 
 TAB dev is split once into `dev_tune` (63 docs, prompts and settings) and `dev_calib`
 (64 docs, conformal calibration only); the split is in `data/splits/tab_dev_split.json`.

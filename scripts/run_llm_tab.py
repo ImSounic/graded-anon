@@ -17,6 +17,7 @@ import argparse
 import json
 import math
 import time
+from pathlib import Path
 
 from tqdm import tqdm
 
@@ -41,6 +42,10 @@ def main() -> None:
                         help="re-score a saved responses.jsonl; never calls the server")
     parser.add_argument("--resume", default=None,
                         help="reuse a saved responses.jsonl and ask the server for the rest")
+    parser.add_argument("--chunk-only", action="store_true",
+                        help="mask strings only in the chunk that listed them (no '_doc' suffix)")
+    parser.add_argument("--no-filter", action="store_true",
+                        help="keep generic roles and legal references the model lists (no '_filt')")
     parser.add_argument("--tag", default="", help="suffix for the output folder")
     parser.add_argument("--no-bert", action="store_true", help="skip BERT-weighted precision")
     parser.add_argument("--limit", type=int, default=None, help="only the first N documents")
@@ -63,11 +68,19 @@ def main() -> None:
     detector = LlmDetector(
         args.model, base_url=args.base_url, prompt_version=args.prompt,
         max_chunk_tokens=args.chunk_tokens, score_kind=args.score, cache=cache,
-        offline=bool(args.replay),
+        offline=bool(args.replay), propagate=not args.chunk_only,
+        filter_generic=not args.no_filter,
     )
 
     out_dir = RESULTS_DIR / "runs" / f"tab_{args.part}_{detector.name}{args.tag}"
     out_dir.mkdir(parents=True, exist_ok=True)
+    # A replay times nothing real, so it keeps the wall time of the run that made the
+    # responses (from the metrics.json next to the replayed file, if there is one).
+    replayed_wall = None
+    source_metrics = Path(args.replay).parent / "metrics.json" if args.replay else None
+    if source_metrics and source_metrics.exists():
+        old = json.loads(source_metrics.read_text())
+        replayed_wall = old.get("stats", {}).get("wall_seconds_per_doc")
 
     # Responses are appended as they arrive, so an interrupted run keeps what it paid for:
     # pass the file to --resume to ask the server only for the missing passages.
@@ -83,7 +96,9 @@ def main() -> None:
         responses.flush()
         spans[doc.doc_id] = [
             [s.start, s.end, s.label, s.identifier_type,
-             None if math.isnan(s.score) else round(s.score, 6)] for s in found
+             None if math.isnan(s.score) else round(s.score, 6),
+             s.source.endswith("+doc")]  # True: masked document-wide, scored elsewhere
+            for s in found
         ]
         masked[doc.doc_id] = merge_overlapping(found)
     wall = time.perf_counter() - started
@@ -100,12 +115,17 @@ def main() -> None:
         "parse_failure_rate": sum(not r["parse_ok"] for r in records) / max(len(records), 1),
         "truncated_rate": sum(r["finish_reason"] == "length" for r in records)
         / max(len(records), 1),
-        "n_entities": n_entities,
-        "unmatched_rate": sum(r["n_unmatched"] for r in records) / max(n_entities, 1),
+        "salvaged_chunks": sum(r["salvaged"] for r in records),  # cut off; complete items kept
+        "n_listed": sum(r["n_listed"] for r in records),
+        "n_entities": n_entities,  # after dropping strings repeated within a chunk
+        "unmatched_rate": sum(r["n_unmatched"] for r in records)
+        / max(n_entities - detector.n_filtered, 1),  # of the entities kept after filtering
+        "filtered_entities": detector.n_filtered,
+        "propagated_spans": detector.n_propagated,
         "no_scores_rate": sum(1 for r in records for s in r["scores"] if not s)
         / max(n_entities, 1),
         "model_seconds_per_doc": sum(r["seconds"] for r in records) / max(len(docs), 1),
-        "wall_seconds_per_doc": wall / max(len(docs), 1),
+        "wall_seconds_per_doc": replayed_wall if args.replay else wall / max(len(docs), 1),
         "completion_tokens": sum(r["usage"].get("completion_tokens", 0) for r in records),
         "prompt_tokens": sum(r["usage"].get("prompt_tokens", 0) for r in records),
     }
@@ -118,7 +138,8 @@ def main() -> None:
     for key, value in result.items():
         print(f"  {key:<10}{value:>8.3f}")
     for key, value in stats.items():
-        print(f"  {key:<22}{value:>10.3f}" if isinstance(value, float) else f"  {key:<22}{value:>10}")
+        print(f"  {key:<22}{value:>10.3f}" if isinstance(value, float)
+              else f"  {key:<22}{str(value):>10}")  # None: wall time unknown for a replay
 
 
 if __name__ == "__main__":
