@@ -6,6 +6,7 @@ Usage:
     uv run python scripts/run_baseline_tab.py spacy_trf          # TAB's "Neural NER" row
     uv run python scripts/run_baseline_tab.py spacy_lg
     uv run python scripts/run_baseline_tab.py gliner --threshold 0.3       # dev-selected
+--split is dev, test, or dev_tune / dev_calib (the fixed halves of TAB dev).
 Add --no-bert to skip the BERT-weighted precision (WP), --limit N for a quick check.
 """
 
@@ -18,7 +19,7 @@ import time
 from tqdm import tqdm
 
 from anon import RESULTS_DIR
-from anon.data.tab import load_tab
+from anon.data.tab import load_tab, load_tab_dev_part
 from anon.detectors.base import merge_overlapping
 from anon.eval.tab_eval import evaluate_masks, summary
 
@@ -51,13 +52,16 @@ def build_detector(name: str, threshold: float):
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("detector", choices=DETECTORS)
-    parser.add_argument("--split", default="test", choices=["dev", "test"])
+    parser.add_argument("--split", default="test", choices=["dev", "test", "dev_tune", "dev_calib"])
     parser.add_argument("--threshold", type=float, default=0.5, help="GLiNER score threshold")
     parser.add_argument("--no-bert", action="store_true", help="skip BERT-weighted precision (WP)")
     parser.add_argument("--limit", type=int, default=None, help="only the first N documents")
     args = parser.parse_args()
 
-    docs = load_tab(args.split)[: args.limit]
+    parts = ("dev_tune", "dev_calib")
+    docs = (load_tab_dev_part(args.split) if args.split in parts else load_tab(args.split))
+    docs = docs[: args.limit]
+    gold_split = "dev" if args.split in parts else args.split
     detector = build_detector(args.detector, args.threshold)
 
     started = time.perf_counter()
@@ -68,7 +72,7 @@ def main() -> None:
         masked[doc.doc_id] = merge_overlapping(found)
     seconds_per_doc = (time.perf_counter() - started) / len(docs)
 
-    measures = evaluate_masks(args.split, masked, use_bert=not args.no_bert)
+    measures = evaluate_masks(gold_split, masked, use_bert=not args.no_bert)
     result = summary(measures)
 
     out_dir = RESULTS_DIR / "runs" / f"tab_{args.split}_{detector.name}"

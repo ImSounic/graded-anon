@@ -16,8 +16,8 @@ length limit keeps its complete items, and a string listed twice in one chunk co
 | v2, document-wide, filtered | 0.963 | 0.835 | 0.872 | 0.656 | 0.749 | 0.695 |
 | **v3, document-wide, filtered** | **0.982** | 0.843 | 0.868 | 0.698 | 0.773 | **0.738** |
 
-GLiNER is its `tab_dev_gliner_t0.3` run restricted to the same 63 documents. The spaCy and
-Presidio dev runs covered only 1–2 documents and are left out.
+GLiNER is its `tab_dev_gliner_t0.3` run restricted to the same 63 documents. All five baselines
+on both dev halves are in [`baselines_vs_llm_dev.md`](baselines_vs_llm_dev.md).
 
 | Run health (202 chunks) | v1 | v2 | v3 |
 |---|---|---|---|
@@ -103,3 +103,35 @@ Dropping repeated items removed 241 duplicate spans on dev_tune (`p_first` AUROC
 them). On dev_calib, spans with `p_first` ≥ 0.99 (31% of spans) are
 91.5% correct, against 78.8% below that. The ranking is weak, which matters for routing spans
 to review in RQ1.
+
+## Does agreement with other detectors rank spans better?
+
+`scripts/span_agreement.py`: for each v3 span, whether GLiNER, spaCy RoBERTa, spaCy lg and
+Presidio default (their runs on the same documents) mark an overlapping span. Same notion of
+correct as above. The logistic combination (logit `p_first`, document-wide flag, four agreement
+flags) is fitted on dev_tune and evaluated on dev_calib.
+
+| AUROC | dev_tune | dev_calib (held out) |
+|---|---|---|
+| `p_first` alone | 0.602 | 0.639 |
+| agrees with GLiNER / spaCy RoBERTa / spaCy lg | 0.571 / 0.533 / 0.544 | 0.565 / 0.568 / 0.609 |
+| agrees with Presidio default | 0.738 | 0.730 |
+| number of baselines that agree (0–4) | 0.752 | 0.758 |
+| number of baselines, ties broken by `p_first` | 0.778 | 0.786 |
+| logistic combination | 0.806 (fitted) | **0.791** |
+
+| dev_calib, baselines agreeing | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| share of spans | 1.9% | 4.0% | 9.5% | 29.0% | 55.7% |
+| correct | 43.3% | 41.3% | 67.1% | 73.3% | 94.4% |
+
+- Agreement ranks spans much better than the model's own probability, and the gain holds on the
+  held-out half. Presidio carries most of it (logistic weight +2.10 against +0.96 for GLiNER and
+  +0.16 for logit `p_first`): Presidio marks names, dates and places in standard forms, which
+  annotators mark consistently, so this partly measures how annotatable a span is, not only
+  whether it is risky.
+- Using it costs no model calls: the baselines take 0.04–1.4 s per document.
+- Missed identifiers are a separate problem from ranking listed spans. On dev_calib only one
+  DIRECT gold mention (offsets unique over annotators) is touched by no LLM span (47114/99), but
+  558 QUASI mentions are. Each NER baseline finds about half of those (GLiNER 297, spaCy lg 304)
+  at the cost of 1,466–2,326 extra candidate spans; Presidio finds 181 with 347 extra.

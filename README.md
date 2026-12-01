@@ -23,7 +23,7 @@ uv run python scripts/run_baseline_tab.py spacy_lg --split test
 uv run python scripts/run_baseline_tab.py gliner --split test --threshold 0.3
 ```
 
-Outputs go to `results/runs/` (ignored by git); the summary table is [`results/tables/baselines_tab_test.md`](results/tables/baselines_tab_test.md).
+Outputs go to `results/runs/` (ignored by git); the summary table is [`results/tables/baselines_tab_test.md`](results/tables/baselines_tab_test.md). Add `--split dev_tune` or `--split dev_calib` for the dev halves; the comparison with the LLM detector on them is [`results/tables/baselines_vs_llm_dev.md`](results/tables/baselines_vs_llm_dev.md).
 
 ## LLM detector
 
