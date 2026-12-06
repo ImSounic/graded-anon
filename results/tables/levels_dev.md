@@ -2,7 +2,8 @@
 
 L1 and L3 run locally; L2 on the cluster (Qwen/Qwen3.5-9B, vLLM, prompt `generalise_v1`,
 L40S), slurm jobs 871957 and 871959 (gold spans) and 871993 and 871994 (LLM spans), 2026-12-04,
-with the L2 check of DECISIONS 2026-12-04. Spans: `gold` = first annotator;
+with the L2 check of DECISIONS 2026-12-04; replayed on 2026-12-06 with the stricter check of
+DECISIONS 2026-12-06, which changed no answer. Spans: `gold` = first annotator;
 `llm` = `llm_Qwen3.5-9B_v3_doc_filt` (the replayed spans, with salvaged items).
 
 ## Direct entities against TAB coreference (first annotator, 141 per half)

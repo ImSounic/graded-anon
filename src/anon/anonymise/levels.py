@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import math
 import re
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 
@@ -304,17 +305,62 @@ _WORD = re.compile(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*")  # "O'Halloran", "Jean-Pau
 
 _MONTHS = {"january", "february", "march", "april", "may", "june", "july", "august",
            "september", "october", "november", "december"}
+_MONTH_NUMBER = {m: i + 1 for i, m in enumerate(
+    ["january", "february", "march", "april", "may", "june", "july", "august",
+     "september", "october", "november", "december"])}
+_MONTH_NUMBER |= {m[:3]: n for m, n in _MONTH_NUMBER.items()} | {"sept": 9}
 _DECADE = re.compile(r"(?<!\d)\d{3}0s(?!\w)")  # "1930s"
+_ANY_DECADE = re.compile(r"(?<!\d)\d*0s(?!\w)")  # "1930s", "30s" ("in his 30s")
+# Two-letter words that are not names: titles, suffixes, common abbreviations.
+_NOT_NAMES = _MALE | _FEMALE | _SUFFIXES | {"dr", "st", "mt", "no", "nr", "co", "of"}
 
 
-def _proper_words(text: str, dates: bool = False) -> set[str]:
-    """Capitalised words of three or more letters, casefolded, possessive 's dropped
-    ("Ankara", "POLAT", "Ali's" -> "ali"). With `dates`, month names are left out of text
-    that contains a digit: the "May" of "24 May 2001" names nothing, the "May" of
-    "Mrs May" does."""
+def _fold(word: str) -> str:
+    """Casefolded, without the combining dot casefold leaves on a Turkish "İ"."""
+    return word.casefold().replace("\u0307", "")
+
+
+def _proper_words(text: str, dates: bool = False, min_len: int = 3) -> set[str]:
+    """Capitalised words of `min_len` or more letters, casefolded, possessive 's dropped
+    ("Ankara", "POLAT", "Ali's" -> "ali"; "ŞAHİN" and "Şahin" match). With `dates`, month
+    names are left out of text that contains a digit: the "May" of "24 May 2001" names
+    nothing, the "May" of "Mrs May" does. A two-letter word counts only when written like
+    a name ("Li", not "US"), and never as a title ("Mr", "Dr")."""
     words = (re.sub(r"['’]s$", "", w) for w in _WORD.findall(text) if w[0].isupper())
-    found = {w.casefold() for w in words if len(w) >= 3}
+    found = {_fold(w) for w in words
+             if len(w) > 2 or (len(w) == 2 >= min_len and w[1].islower())}
+    found = {w for w in found if len(w) > 2 or w not in _NOT_NAMES}
     return found - _MONTHS if dates and any(c.isdigit() for c in text) else found
+
+
+_MONTH_WORDS = "|".join(sorted(_MONTH_NUMBER, key=len, reverse=True))
+# A month next to a number, as in a date: "15 October", "15th of Oct.", "October 15", "May 2001".
+_DATE_MONTH = re.compile(rf"(?<=\d)(?:st|nd|rd|th)?\s+(?:of\s+)?({_MONTH_WORDS})\b"
+                         rf"|\b({_MONTH_WORDS})\b\.?,?\s+(?=\d)")
+# Words that make a number an amount or a reference rather than a year.
+_NOT_A_YEAR = re.compile(r"[€$£]|\b(?:eur|euros?|usd|dollars?|gbp|pounds?|sterling|chf|"
+                         r"francs?|try|liras?|rub|roubles?|rubles?|no|nos|number)\b")
+
+
+def _numbers(text: str) -> Counter:
+    """The numbers in a text, a month named in a date counted as its number, thousands
+    separators and leading zeros ignored: "15 October 2004", "October 15, 2004" and
+    "15/10/2004" all give {15, 10, 2004}; "EUR 12,500", "12.500 euros" and "12 500 euros"
+    give {12500}."""
+    text = re.sub(r"(?<=\d)[,.'’\s\u00a0\u202f](?=\d{3}(?!\d))", "", text.casefold())
+    found = [int(n) for n in re.findall(r"\d+", text)]
+    found += [_MONTH_NUMBER[a or b] for a, b in _DATE_MONTH.findall(text)]
+    return Counter(found)
+
+
+def _only_years(text: str) -> bool:
+    """Whether every number in the text is a year (1000-2099, written without separators,
+    not an amount or a number of something) and no month is named in a date: "end of 1996",
+    "mid-1960s", not "May 1996", "EUR 1500" or "Law no. 1412"."""
+    numbers = re.findall(r"\d+(?:[,.'’]\d{3})*", text)
+    return (all(re.fullmatch(r"1\d{3}|20\d{2}", n) for n in numbers)
+            and not _DATE_MONTH.search(text.casefold())
+            and not _NOT_A_YEAR.search(text.casefold()))
 
 
 def _text_keys(unit: Unit) -> set[str]:
@@ -337,7 +383,11 @@ def safe_generalisation(original: str, answer: str | None,
     only, so a year that is another detail elsewhere can still be the answer.
     Lower-case words and numbers may stay: "2004" is the intended answer for
     "15 October 2004". So may the month of a date ("in May 2001" for "24 May 2001") and a
-    decade containing the year ("the 1930s" for "1930")."""
+    decade containing the year ("the 1930s" for "1930"), and the year of a detail whose
+    only numbers are years ("1996" for "end of 1996"). But an answer may not contain all
+    the numbers of any other detail, a month counted as its number: "October 15, 2004",
+    "15/10/2004" and "12,500 euros" give back "15 October 2004" and "EUR 12,500".
+    Two-letter names ("Li", "Wu") count for the detail and `avoid`."""
     if answer is None:
         return None
     answer = " ".join(answer.split())
@@ -354,8 +404,13 @@ def safe_generalisation(original: str, answer: str | None,
     if any(len(t := normalise(a)) >= 3 and re.search(rf"(?<!\w){re.escape(t)}(?!\w)", said)
            for a in avoid):
         return None
-    names = _proper_words(original, dates=True).union(
-        *(_proper_words(t, dates=True) for t in [*avoid, *names_from]))
-    if _proper_words(answer) & names:
+    numbers = _numbers(original)
+    if numbers and not _only_years(original) and numbers <= _numbers(
+            answer if _ANY_DECADE.search(original) else _ANY_DECADE.sub(" ", answer)):
+        return None
+    names = _proper_words(original, dates=True, min_len=2).union(
+        *(_proper_words(t, dates=True, min_len=2) for t in avoid),
+        *(_proper_words(t, dates=True) for t in names_from))
+    if _proper_words(answer, min_len=2) & names:
         return None
     return answer

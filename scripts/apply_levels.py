@@ -100,6 +100,16 @@ def main() -> None:
                                      offline=bool(args.replay))
 
     base = RESULTS_DIR / "levels" / f"tab_{args.part}_{args.spans}"
+    if "L2" in args.levels:
+        # One L2 folder per part and spans: refuse to overwrite a run made with another
+        # generaliser model or prompt.
+        settings = {"model": args.model, "prompt": args.prompt}
+        saved_settings = base / "L2" / "settings.json"
+        if saved_settings.exists() and json.loads(saved_settings.read_text()) != settings:
+            parser.error(f"{saved_settings.parent} holds an L2 run with other settings "
+                         f"({saved_settings.read_text().strip()}); move it first")
+        saved_settings.parent.mkdir(parents=True, exist_ok=True)
+        saved_settings.write_text(json.dumps(settings) + "\n")
     for level in args.levels:
         out_dir = base / level
         out_dir.mkdir(parents=True, exist_ok=True)

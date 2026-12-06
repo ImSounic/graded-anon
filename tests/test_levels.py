@@ -603,3 +603,66 @@ def test_decade_may_contain_the_year():
     # a decade detail is not generalised by repeating it
     assert safe_generalisation("the 1930s", "the 1930s") is None
     assert safe_generalisation("1930s", "the 1930s") is None
+
+
+@pytest.mark.parametrize("original, answer", [
+    ("15 October 2004", "October 15, 2004"),
+    ("15 October 2004", "15/10/2004"),
+    ("15 October 2004", "the 15th of Oct. 2004"),
+    ("EUR 12,500", "12,500 euros"),
+    ("EUR 12,500", "12.500 euros"),
+    ("case 05/2001", "case 5 of 2001"),
+])
+def test_same_numbers_in_another_format_are_rejected(original, answer):
+    assert safe_generalisation(original, answer) is None
+
+
+@pytest.mark.parametrize("original, answer", [
+    ("15 October 2004", "2004"),
+    ("15 October 2004", "October 2004"),
+    ("October 2004", "2004"),
+    ("aged 34", "in his 30s"),
+    ("1930", "the 1930s"),
+    ("12,500 euros", "over 10,000 euros"),
+])
+def test_dropping_a_number_is_still_a_generalisation(original, answer):
+    assert safe_generalisation(original, answer) == answer
+
+
+def test_two_letter_names_count():
+    assert safe_generalisation("Ankara", "the hometown of Li", ["Mr Li"]) is None
+    assert safe_generalisation("Mr Wu's shop", "a shop owned by Wu") is None
+    # titles and abbreviations of two letters are not names
+    assert safe_generalisation("Ankara", "a city where Mr X lived", ["Mr Li"]) == \
+        "a city where Mr X lived"
+    assert safe_generalisation("Ankara", "a city in Turkey", ["Dr Ng"]) == "a city in Turkey"
+
+
+@pytest.mark.parametrize("original, answer", [
+    ("end of 1996", "1996"),
+    ("mid-1960s", "the 1960s"),
+    ("second half of the 1980s", "the 1980s"),
+    ("Criminal Justice Act 1991", "a 1991 law"),
+    ("28,000 US Dollars (USD)", "a sum in US dollars"),
+])
+def test_keeping_the_year_of_a_period_is_a_generalisation(original, answer):
+    assert safe_generalisation(original, answer) == answer
+
+
+def test_amount_that_looks_like_a_year_is_not_a_year():
+    assert safe_generalisation("EUR 2,000", "2,000 euros") is None
+    assert safe_generalisation("May 1996", "the fifth month of 1996, 5/1996") is None
+
+
+@pytest.mark.parametrize("original, answer", [
+    ("EUR 1500", "1500 euros"),            # an amount, not a year
+    ("Law no. 1412", "law number 1412"),   # a number of something, not a year
+    ("EUR 12,500", "12 500 euros"),        # a space as thousands separator
+    ("Mr May, aged 45", "a man aged 45"),  # "May" here is no month
+])
+def test_amounts_and_references_are_not_years(original, answer):
+    assert safe_generalisation(original, answer) is None
+
+
+def test_turkish_dotted_capital_matches():
+    assert safe_generalisation("Ankara", "where Şahin lived", ["ŞAHİN"]) is None
