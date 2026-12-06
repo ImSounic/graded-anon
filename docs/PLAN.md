@@ -29,7 +29,7 @@ Background: [research report](research/2026-11-11-topic3-literature-research.md)
   - H1a: LLM span confidences are miscalibrated out of the box but usable after conformal thresholding.
   - H1b: at α = 0.05, routing needs clearly fewer reviewed spans than checking the output of any single detector.
   - H1c: the bound holds on the TAB test set (empirical miss rate ≤ α).
-- **RQ2 (levels):** L1 (direct → consistent tokens), L2 (+ generalise risky indirect identifiers), L3 (+ remove all indirect identifiers).
+- **RQ2 (levels):** L1 (direct → consistent tokens), L2 (+ generalise all indirect identifiers), L3 (+ remove all indirect identifiers).
   - H2a: attacker success falls L1 > L2 > L3, for both the weak and the strong attacker.
   - H2b: thematic-coding agreement with the original falls L1 > L2 > L3; L2 stays close to the inter-coder ceiling.
 

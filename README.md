@@ -57,13 +57,36 @@ Reported runs are on the cluster (`docs/HPC.md`).
 TAB dev is split once into `dev_tune` (63 docs, prompts and settings) and `dev_calib`
 (64 docs, conformal calibration only); the split is in `data/splits/tab_dev_split.json`.
 
+## Anonymisation levels
+
+[`scripts/apply_levels.py`](scripts/apply_levels.py) turns detected spans into anonymised text
+at three levels and writes a decision log with one line per span (overlapping spans count
+as one):
+
+- **L1**: direct identifiers become consistent tokens ("[PERSON_1]"); indirect ones stay.
+- **L2**: as L1, and every indirect identifier gets a truthful, vaguer description from the
+  LLM ("Enschede" -> "a city in the Netherlands").
+- **L3**: as L1, and every indirect identifier is replaced by its type ("[LOC]").
+
+```bash
+uv run python scripts/apply_levels.py --part dev_tune --spans gold --levels L1 L3 --limit 5
+```
+
+`--spans` is `gold` (one TAB annotator's mentions) or a detector run name such as
+`llm_Qwen3.5-9B_v3_doc_filt`. L2 needs a server (`--model`, `--base-url`) or `--replay` of a
+saved `responses.jsonl` (`--resume` finishes an interrupted run); on the cluster:
+`ANON_SCRIPT=apply_levels.py sbatch scripts/hpc/llm_tab.sbatch Qwen/Qwen3.5-9B dev_tune --spans gold --levels L2`.
+Outputs go to `results/levels/` (not committed). The script also reports whether each direct
+entity got one token, using TAB's coreference.
+
 ## Layout
 
 ```
 src/anon/data/       dataset loaders (TAB so far)
 src/anon/detectors/  detectors with a shared Span type (Presidio, spaCy NER, GLiNER, LLM)
+src/anon/anonymise/  levels L1–L3, LLM generaliser for L2, decision log
 src/anon/llm/        chat client and versioned prompts
-src/anon/eval/       wrapper around TAB's official evaluation.py
+src/anon/eval/       wrapper around TAB's official evaluation.py; pseudonym consistency check
 scripts/             runnable experiments, data download, HPC job scripts
 results/tables/      summarised results that go into the paper
 docs/                plan, decisions, proposal, paper outline, research notes

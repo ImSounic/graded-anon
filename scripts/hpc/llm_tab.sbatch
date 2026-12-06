@@ -61,5 +61,10 @@ done
 [ "$READY" = 1 ] || { echo "vLLM not ready after 30 min; see results/runs/vllm-$SLURM_JOB_ID.log"; exit 1; }
 echo "vLLM ready after $SECONDS s"
 nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv
-"$LOCAL/project-env/bin/python" scripts/run_llm_tab.py --model "$MODEL" --part "$PART" \
-  --base-url "http://localhost:$PORT/v1" --no-bert "$@"
+# ANON_SCRIPT picks another script that takes --model/--part/--base-url, e.g.
+#   ANON_SCRIPT=apply_levels.py sbatch scripts/hpc/llm_tab.sbatch Qwen/Qwen3.5-9B dev_tune --levels L2
+SCRIPT=${ANON_SCRIPT:-run_llm_tab.py}
+EXTRA=()
+[ "$SCRIPT" = run_llm_tab.py ] && EXTRA=(--no-bert)
+"$LOCAL/project-env/bin/python" "scripts/$SCRIPT" --model "$MODEL" --part "$PART" \
+  --base-url "http://localhost:$PORT/v1" ${EXTRA[@]+"${EXTRA[@]}"} "$@"
