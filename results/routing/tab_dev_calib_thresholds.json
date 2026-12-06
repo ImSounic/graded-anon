@@ -1,0 +1,1314 @@
+{
+ "calibrated_on": "dev_calib",
+ "n_docs": 64,
+ "beta_main": 0.1,
+ "combined_weights": {
+  "bias": -3.1889182692388216,
+  "proposed_by_llm": 1.7554478304194143,
+  "proposed_by_gliner_t0.3": 0.6706715303663433,
+  "proposed_by_spacy_trf": 0.6937965707551731,
+  "proposed_by_spacy_lg": 0.05734285552009209,
+  "proposed_by_presidio_default": 2.1575898308659283,
+  "logit_llm_p": 0.20571007400144856,
+  "llm_direct": 1.7060487113944174,
+  "llm_doc_wide": -0.3705613153648547
+ },
+ "thresholds": [
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.01,
+   "beta": 0.0,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": null
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.01,
+   "beta": 0.05,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.999345
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.01,
+   "beta": 0.1,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.995697
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.01,
+   "beta": 0.2,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.98528
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.02,
+   "beta": 0.0,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": null
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.02,
+   "beta": 0.05,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.999345
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.02,
+   "beta": 0.1,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.995697
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.02,
+   "beta": 0.2,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.98528
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.05,
+   "beta": 0.0,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": null
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.05,
+   "beta": 0.05,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.999345
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.05,
+   "beta": 0.1,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.995697
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.05,
+   "beta": 0.2,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.98528
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.1,
+   "beta": 0.0,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": null
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.1,
+   "beta": 0.05,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.999345
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.1,
+   "beta": 0.1,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.995697
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.1,
+   "beta": 0.2,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.98528
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.15,
+   "beta": 0.0,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": null
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.15,
+   "beta": 0.05,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.999345
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.15,
+   "beta": 0.1,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.995697
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.15,
+   "beta": 0.2,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.98528
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.2,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.446574,
+   "t_mask": null
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.2,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.446574,
+   "t_mask": 0.999345
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.2,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.446574,
+   "t_mask": 0.995697
+  },
+  {
+   "scorer": "llm",
+   "target": "all",
+   "alpha": 0.2,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.446574,
+   "t_mask": 0.98528
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.01,
+   "beta": 0.0,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": null
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.01,
+   "beta": 0.05,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.999345
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.01,
+   "beta": 0.1,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.995697
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.01,
+   "beta": 0.2,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.98528
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.02,
+   "beta": 0.0,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": null
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.02,
+   "beta": 0.05,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.999345
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.02,
+   "beta": 0.1,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.995697
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.02,
+   "beta": 0.2,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.98528
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.05,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.346726,
+   "t_mask": null
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.05,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.346726,
+   "t_mask": 0.999345
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.05,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.346726,
+   "t_mask": 0.995697
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.05,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.346726,
+   "t_mask": 0.98528
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.1,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.386511,
+   "t_mask": null
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.1,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.386511,
+   "t_mask": 0.999345
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.1,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.386511,
+   "t_mask": 0.995697
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.1,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.386511,
+   "t_mask": 0.98528
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.15,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.428169,
+   "t_mask": null
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.15,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.428169,
+   "t_mask": 0.999345
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.15,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.428169,
+   "t_mask": 0.995697
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.15,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.428169,
+   "t_mask": 0.98528
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.2,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.450002,
+   "t_mask": null
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.2,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.450002,
+   "t_mask": 0.999345
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.2,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.450002,
+   "t_mask": 0.995697
+  },
+  {
+   "scorer": "llm",
+   "target": "direct",
+   "alpha": 0.2,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.450002,
+   "t_mask": 0.98528
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.01,
+   "beta": 0.0,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": null
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.01,
+   "beta": 0.05,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.01,
+   "beta": 0.1,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.01,
+   "beta": 0.2,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.8
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.02,
+   "beta": 0.0,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": null
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.02,
+   "beta": 0.05,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.02,
+   "beta": 0.1,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.02,
+   "beta": 0.2,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.8
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.05,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.2,
+   "t_mask": null
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.05,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.2,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.05,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.2,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.05,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.2,
+   "t_mask": 0.8
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.1,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": null
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.1,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.1,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.1,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 0.8
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.15,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": null
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.15,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.15,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.15,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 0.8
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.2,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.8,
+   "t_mask": null
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.2,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.8,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.2,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.8,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "all",
+   "alpha": 0.2,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.8,
+   "t_mask": 0.8
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.01,
+   "beta": 0.0,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": null
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.01,
+   "beta": 0.05,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.01,
+   "beta": 0.1,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.01,
+   "beta": 0.2,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.8
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.02,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.4,
+   "t_mask": null
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.02,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.4,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.02,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.4,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.02,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.4,
+   "t_mask": 0.8
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.05,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": null
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.05,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.05,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.05,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 0.8
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.1,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": null
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.1,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.1,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.1,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 0.8
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.15,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": null
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.15,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.15,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.15,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 0.8
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.2,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": null
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.2,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.2,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 1.0
+  },
+  {
+   "scorer": "agreement",
+   "target": "direct",
+   "alpha": 0.2,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.6,
+   "t_mask": 0.8
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.01,
+   "beta": 0.0,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": null
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.01,
+   "beta": 0.05,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.8421217395796803
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.01,
+   "beta": 0.1,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.5964000712266058
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.01,
+   "beta": 0.2,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.14660188771113006
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.02,
+   "beta": 0.0,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": null
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.02,
+   "beta": 0.05,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.8421217395796803
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.02,
+   "beta": 0.1,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.5964000712266058
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.02,
+   "beta": 0.2,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.14660188771113006
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.05,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.04182342797718703,
+   "t_mask": null
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.05,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.04182342797718703,
+   "t_mask": 0.8421217395796803
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.05,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.04182342797718703,
+   "t_mask": 0.5964000712266058
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.05,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.04182342797718703,
+   "t_mask": 0.14660188771113006
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.1,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.4304074378361367,
+   "t_mask": null
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.1,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.4304074378361367,
+   "t_mask": 0.8421217395796803
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.1,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.4304074378361367,
+   "t_mask": 0.5964000712266058
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.1,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.4304074378361367,
+   "t_mask": 0.14660188771113006
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.15,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.5963988503483675,
+   "t_mask": null
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.15,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.5963988503483675,
+   "t_mask": 0.8421217395796803
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.15,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.5963988503483675,
+   "t_mask": 0.5964000712266058
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.15,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.5963988503483675,
+   "t_mask": 0.14660188771113006
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.2,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.6460173770822442,
+   "t_mask": null
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.2,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.6460173770822442,
+   "t_mask": 0.8421217395796803
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.2,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.6460173770822442,
+   "t_mask": 0.5964000712266058
+  },
+  {
+   "scorer": "combined",
+   "target": "all",
+   "alpha": 0.2,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.6460173770822442,
+   "t_mask": 0.14660188771113006
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.01,
+   "beta": 0.0,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": null
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.01,
+   "beta": 0.05,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.8421217395796803
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.01,
+   "beta": 0.1,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.5964000712266058
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.01,
+   "beta": 0.2,
+   "feasible": false,
+   "t_keep": 0.0,
+   "t_mask": 0.14660188771113006
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.02,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.13890074441334493,
+   "t_mask": null
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.02,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.13890074441334493,
+   "t_mask": 0.8421217395796803
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.02,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.13890074441334493,
+   "t_mask": 0.5964000712266058
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.02,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.13890074441334493,
+   "t_mask": 0.14660188771113006
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.05,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.7196317373082971,
+   "t_mask": null
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.05,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.7196317373082971,
+   "t_mask": 0.8421217395796803
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.05,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.7196317373082971,
+   "t_mask": 0.5964000712266058
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.05,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.7196317373082971,
+   "t_mask": 0.14660188771113006
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.1,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.8237564262362996,
+   "t_mask": null
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.1,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.8237564262362996,
+   "t_mask": 0.8421217395796803
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.1,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.8237564262362996,
+   "t_mask": 0.5964000712266058
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.1,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.8237564262362996,
+   "t_mask": 0.14660188771113006
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.15,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.8321908155805458,
+   "t_mask": null
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.15,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.8321908155805458,
+   "t_mask": 0.8421217395796803
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.15,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.8321908155805458,
+   "t_mask": 0.5964000712266058
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.15,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.8321908155805458,
+   "t_mask": 0.14660188771113006
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.2,
+   "beta": 0.0,
+   "feasible": true,
+   "t_keep": 0.8393110553788385,
+   "t_mask": null
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.2,
+   "beta": 0.05,
+   "feasible": true,
+   "t_keep": 0.8393110553788385,
+   "t_mask": 0.8421217395796803
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.2,
+   "beta": 0.1,
+   "feasible": true,
+   "t_keep": 0.8393110553788385,
+   "t_mask": 0.5964000712266058
+  },
+  {
+   "scorer": "combined",
+   "target": "direct",
+   "alpha": 0.2,
+   "beta": 0.2,
+   "feasible": true,
+   "t_keep": 0.8393110553788385,
+   "t_mask": 0.14660188771113006
+  }
+ ]
+}
