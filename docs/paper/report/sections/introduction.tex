@@ -1,0 +1,56 @@
+\section{Introduction}
+
+% From the proposal; reread for tense and wording.
+Research interviews contain two kinds of identifying information. Some
+details point to one person on their own: a name, an email address or a
+phone number. Other details do not identify anyone by themselves, but they
+do once they are combined. A small set of ordinary details such as age and
+occupation is often enough to single out one person in a large population
+\todo{cite \citet{sweeney2002} here?}, and details of this kind are called
+quasi-identifiers. Anonymisation therefore has two jobs, and the second is
+much harder than the first.
+
+Existing anonymisation tools do the first job well and the second job badly.
+Rule-based systems and trained entity models look for spans that have a
+recognisable shape, such as a name, a date or a number. This works for
+direct identifiers, because direct identifiers follow patterns. It works
+poorly for quasi-identifiers, because a quasi-identifier only becomes risky
+together with the rest of the transcript, and a tool has to read the whole
+document to see this. Large language models are better suited to this kind
+of reading. They can work out personal attributes from ordinary text, which
+is the same reasoning a tool needs in order to notice a risky combination.
+
+Researchers cannot send their transcripts to a commercial language model,
+because a transcript that goes to an outside provider leaves the
+researcher's control and is hard to defend under the GDPR. The only option
+that remains is to run models on the researcher's own hardware. Models small
+enough to run this way are weaker than commercial ones, so they will miss
+some identifiers. A person therefore has to check the output, and the useful
+question is how much of it they have to check.
+
+Existing tools do not tell the researcher which parts of their output still
+need checking. The researcher receives one block of output and has no way of
+telling where the weak points are. A tool that is open about its own
+uncertainty would let the researcher spend their checking time where it
+matters, and this is the gap our project addresses.
+
+\paragraph{Main question.} How well can locally run models support
+researchers in anonymising textual research data?
+
+\paragraph{RQ1.} Can a local pipeline send only its uncertain decisions to a
+human reviewer, while keeping the expected share of missed identifiers below
+a level the user chooses? And how much review effort does this save,
+compared to rule-based/NER tools, local LLMs and a hybrid used on their own?
+
+\paragraph{RQ2.} Do three levels give a clear trade-off between privacy and utility for
+qualitative analysis? L1 replaces direct identifiers with consistent tokens.
+L2 also generalises every quasi-identifier. L3 removes them instead. We also
+ask whether the same ordering holds for a weak and a strong attacker.
+
+\todo{Contributions paragraph. Topic sentence: ``We make three
+contributions.'' Then: (C1) calibrated review routing with a bound on missed
+identifiers and the review it saves; (C2) an evaluation of three levels
+against a weak and a strong offline attacker, with usefulness measured as
+thematic-coding agreement; (C3) an open, fully local pipeline with
+consistent pseudonyms and a decision log. End with one sentence on what we
+found.}

@@ -1,0 +1,130 @@
+\section{Method}
+\label{sec:method}
+
+\todo{Figure: pipeline diagram (input $\rightarrow$ detectors
+$\rightarrow$ confidence $\rightarrow$ route: auto-mask / review / auto-keep
+$\rightarrow$ level $\rightarrow$ output and decision log).}
+
+\subsection{Detectors}
+
+\topic{We compared three kinds of tool for finding identifying details:
+fixed rules, trained name finders, and a language model that runs on our own
+hardware.} \todo{Evidence, parallel: Presidio (rules); spaCy NER and GLiNER
+(trained models); Qwen3.5-9B served by vLLM on one GPU of the university
+cluster.}
+
+\topic{The rule-based tool and the name finders are ready-made, and we used
+them with their standard settings.} \todo{Evidence: Presidio with its
+default recognisers, and with organisations added; spaCy RoBERTa and large
+models, hiding every entity they find; GLiNER PII model at threshold 0.3
+(say how it was chosen).}
+
+\topic{The language model reads each document in short pieces and lists
+every word or phrase that could identify the person to protect.}
+\todo{Evidence, serial: pieces of about 400 tokens that end at a sentence;
+a fixed answer format (JSON schema) forces a list of text, type and
+direct/quasi; we find each listed phrase back in the text ourselves, so the
+model never has to give positions.}
+
+\topic{A few small fixes made the model's answers more complete and more
+precise.} \todo{Evidence, parallel, with the gain each gave: a phrase found
+in one piece is hidden everywhere in the document (ER\textsubscript{di}
+0.879 $\rightarrow$ 0.893 on the tuning half); generic words such as ``the
+applicant'' or ``Article 6'' are dropped (token precision 0.647
+$\rightarrow$ 0.702); when the model gets stuck repeating itself, the
+complete items before that point are kept (ER\textsubscript{di} 0.959
+$\rightarrow$ 0.985 on the calibration half).}
+
+\topic{We improved the model's instructions in three rounds, each time
+fixing the mistakes we saw in the round before.} \todo{Evidence, serial: v1
+$\rightarrow$ v3, all on the tuning half; the main fix in v2 was to list
+the protected person's own name in every form (67 of 99 misses in v1 were
+that name); v3 stops the model listing role words and repeating items;
+examples in the prompt are invented, so no test document leaks in.}
+
+\todo{Hybrid detector (rules and NER propose, the LLM labels each) and Gemma
+4 12B, once they are run.}
+
+\subsection{Confidence and calibrated routing}
+
+\topic{To decide which details a person should check, every detail needs a
+score that says how sure the tools are about it.} \todo{Evidence: the
+model's own probability for the first word of each phrase; how many of the
+four other tools also marked the phrase; how the two are combined.}
+
+\todo{Routing, once built: conformal risk control
+\citep{angelopoulos2024crc} sets the thresholds on the calibration half so
+the expected share of missed gold identifiers stays below $\alpha$; what
+counts as a miss; exchangeability and why we calibrate per corpus.}
+
+\subsection{Anonymisation levels}
+
+\topic{One level is not enough, because replacing names alone still leaves
+data that can point to a person.} Under the GDPR, replacing names is only
+pseudonymisation (Art.~4(5)) and the data stays personal data
+\citepalias{wp29_2014}. Beyond replacement there are only two further
+options for a detail, making it vaguer or deleting it, which gives L1, L2
+and L3.
+
+\topic{All three levels replace names and other direct details in the same
+way, and differ only in what they do with indirect details.} L1 keeps
+indirect details, L2 makes every one of them vaguer, and L3 removes them.
+L2 and L3 therefore change exactly the same details. Table~\ref{tab:levels}
+shows the difference on one line.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lp{6.1cm}@{}}
+\toprule
+Orig. & ``I'm Anna de Vries, I'm 52, I work as an ICU nurse at MST in
+Enschede.'' \\
+\midrule
+L1 & ``I'm [PERSON\_1], I'm 52, I work as an ICU nurse at MST in
+Enschede.'' \\
+L2 & ``I'm [PERSON\_1], I'm in my fifties, I work as a nurse at a hospital
+in a Dutch city.'' \\
+L3 & ``I'm [PERSON\_1], I'm [DEM], I work as [DEM] at [ORG] in [LOC].'' \\
+\bottomrule
+\end{tabular}
+\caption{The three levels on one invented line of transcript.
+\todo{Replace with real pipeline output on a synthetic passage.}}
+\label{tab:levels}
+\end{table}
+
+\topic{Every mention of the same person gets the same placeholder, so a
+reader can still follow who is who.} \todo{Evidence: mentions with the same
+type and text share a placeholder; shorter forms of a name join the one
+fuller name they belong to (``Mr Polat'' with ``Ali Polat''); titles keep
+``Mr'' and ``Mrs'' apart; a form that could belong to two people gets its
+own placeholder; a mention the detector gave another type is still replaced
+if its text is a direct identifier.}
+
+\topic{For L2, the language model rewrites each indirect detail as a true
+but vaguer description.} \todo{Evidence: one request per distinct detail,
+with the text around it; rules in the prompt (a date becomes its year, a
+place becomes the kind of place and its country, an organisation becomes
+its kind); cite truthful generalisation work if used.}
+
+\topic{If a rewrite still names the detail or a person, we remove the
+detail instead of trusting the rewrite.} \todo{Evidence: answers that are
+empty, too long, contain the detail or a direct identifier of the document,
+or share a capitalised word with them or with another indirect detail, are
+replaced by the type, as in L3.}
+
+\topic{Every change is written to a log, so a researcher can see what was
+changed and why.} \todo{Evidence: one entry per span with its text, type,
+direct or quasi, confidence, whether it was sent to the reviewer, the
+action, the replacement and the reason; why a log helps with documentation
+duties.}
+
+\subsection{Attackers and usefulness}
+
+We measure privacy with two offline attackers and usefulness with thematic
+coding. \todo{Evidence: Llama-3.1-8B \citep{grattafiori2024llama} as the
+weak and gpt-oss-20b\footnote{\url{hf.co/openai/gpt-oss-20b}} as the strong
+attacker, from other model families than the anonymiser; they infer SynthPAI
+attributes; RAT-Bench re-identification. Coding: codebook drafted on
+separate transcripts; each of about 30 DialogPII transcripts coded in
+original form by one author and in one anonymised version by another;
+agreement as Cohen's $\kappa$ \citep{cohen1960kappa} against the agreement
+on originals (the ceiling).}

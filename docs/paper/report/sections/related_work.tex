@@ -1,0 +1,33 @@
+\section{Related work}
+
+% From the proposal. To add: spaCy as a baseline; the SPIA finding that
+% span recall is not protection (needs a bib entry); Pil\'an et al. 2024 on
+% truthful generalisation if we cite it for L2.
+Existing systems differ mainly in how they decide what to hide. Rule-based
+matching and trained entity models work one span at a time, and we use
+three of them: Presidio,\footnote{\url{github.com/microsoft/presidio}} spaCy
+NER\footnote{\url{spacy.io}} and GLiNER \citep{zaratiana2024gliner}. None of
+them judges whether the text left behind still points to a person. Language
+models can make that judgement, which is why \citet{staab2025anonymizers}
+use them as anonymisers. \citet{papadopoulou2022} come closest to our levels
+and keep masking spans until an estimated risk score falls below a
+threshold. Across all of these approaches quasi-identifiers stayed mostly
+unprotected \citep{krco2026ratbench}, and that weakness is what our levels
+are built to address.
+
+The models that anonymise text are also the strongest attackers against it.
+\citet{staab2024beyond} show that language models can work out age, location
+and occupation from text that contains no explicit identifier.
+\citet{li2026agentic} report that re-identification scores move with the
+attacker model that is used. We therefore judge privacy against a weaker and
+a stronger attacker rather than against one.
+
+Statistical methods can already bound what a system misses. Conformal risk
+control bounds the expected value of a loss, such as the share of items
+missed, using a calibration set \citep{angelopoulos2024crc}, and our routing
+is built on it. \citet{huang2026auditing} apply conformal methods to
+privacy, but only to certify risk after release, rather than to decide what
+should be masked or checked. \citet{adeseye2026local} work in our setting,
+with local models on interview transcripts, but judge usefulness only by
+preserved sentiment. The method exists and the setting exists, but no one
+has joined them to tell a researcher where to look.

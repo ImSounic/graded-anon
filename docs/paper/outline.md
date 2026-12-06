@@ -3,6 +3,8 @@
 Produced with `academic-paper` v3.3.1, **outline-only** mode (academic-pipeline v3.24.4, Stage 2, direct, no Socratic dialogue), 2026-11-19. Revised 2026-11-19 for the reframed RQs and 2026-11-26 for the course reporting rules (`docs/course/reporting-and-assessment.md`).
 Inputs: `docs/proposal/proposal.md` (authoritative scope), `docs/DECISIONS.md`, `docs/research/*`. Phase 1 (literature search) skipped: the sources come from the existing research report plus four papers verified on 2026-11-19 (checkpoint rule 5).
 
+**Writing style:** every paragraph follows the supervisor's guidance in [`writing-guidance.md`](writing-guidance.md): a plain topic sentence without citation, then cited evidence (parallel, serial or hierarchical), linked to the paragraphs around it.
+
 **No experiments have been run.** Every result-dependent statement below is a *planned claim* with its hypothesis and the evidence that would confirm or refute it. Nothing here may be written as a finding until the evidence exists.
 
 ## Paper Configuration Record (Phase 0, filled from known inputs; correct anything wrong)
@@ -32,7 +34,7 @@ Structure pattern: **the course's expected structure** (abstract, introduction, 
 
 - **Main:** How well can locally run models support researchers in anonymising textual research data?
 - **RQ1 (calibrated review):** Can a local detection pipeline send only its uncertain decisions to a human reviewer while guaranteeing, at a chosen level α, the expected share of identifiers that are missed, and how much review does this save compared with rule-based/NER tools, local LLMs and a hybrid used alone?
-- **RQ2 (anonymisation levels):** Do L1 (direct → consistent tokens), L2 (+ generalise risky indirect identifiers) and L3 (+ remove all indirect identifiers) give a clear trade-off between privacy and usefulness for qualitative analysis, and does it hold for a weaker and a stronger attacker?
+- **RQ2 (anonymisation levels):** Do L1 (direct → consistent tokens), L2 (+ generalise all indirect identifiers) and L3 (+ remove all indirect identifiers) give a clear trade-off between privacy and usefulness for qualitative analysis, and does it hold for a weaker and a stronger attacker?
 
 ## Detailed Outline
 

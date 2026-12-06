@@ -1,0 +1,91 @@
+%  Graded Anonymisation of Research Text with Local Language Models
+%  Final report, Advanced Project in NLP, University of Twente
+%
+%  Compile with pdfLaTeX; bibliography: BibTeX (custom.bib + acl_natbib.bst)
+%  Limits (course): ACL two-column, max 12 pages incl. references,
+%  appendices excluded. Draft due Fri 15 Jan, final Fri 29 Jan.
+%
+%  How to write (supervisor, see docs/paper/writing-guidance.md):
+%  every paragraph opens with a plain topic sentence (no jargon, no
+%  citation) that sums it up; then cited evidence, parallel, serial or
+%  hierarchical; link back to the previous paragraph and end with the point.
+%
+%  Each section is in its own file in sections/, included below with
+%  \input. Edit the section files; this file holds only the setup.
+%
+%  Markers:  \topic{...}   = topic sentence for work done so far (blue);
+%                            turn into plain text once the paragraph is written
+%            \todo{...}    = still to write or to check (red)
+%            \planned{...} = result-dependent claim; rewrite once the
+%                            evidence exists (orange). Remove both before
+%                            submitting; \listoftodos is not used.
+
+\documentclass[11pt]{article}
+
+% Use [review] instead of [] below to get line numbers for commenting.
+\usepackage[]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{xcolor}
+
+\newcommand{\topic}[1]{\textcolor{blue}{#1}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\planned}[1]{\textcolor{orange}{[PLANNED: #1]}}
+
+% Height of the title block (title + authors).
+\setlength\titlebox{9\baselineskip}
+
+% Compact reference list (9/10pt, tighter gaps between entries).
+\makeatletter
+\def\thebibliography#1{\vskip\parskip%
+\vskip\baselineskip%
+\def\baselinestretch{1}%
+\ifx\@currsize\normalsize\@normalsize\else\@currsize\fi%
+\vskip-\parskip%
+\vskip-\baselineskip%
+\section*{References\@mkboth{References}{References}}%
+\fontsize{9pt}{10pt}\selectfont%
+\list{}{\setlength{\labelwidth}{0pt}\setlength{\leftmargin}{\parindent}%
+  \setlength{\itemindent}{-\parindent}%
+  \setlength{\itemsep}{4.4pt}\setlength{\parsep}{0pt}}%
+  \def\newblock{\hskip .11em plus .33em minus -.07em}%
+  \sloppy\clubpenalty4000\widowpenalty4000
+  \sfcode`\.=1000\relax}
+\makeatother
+
+\title{Graded Anonymisation of Research Text with Local Language Models}
+
+\author{Sounic Akkaraju, \quad Anusha Alagawadi, \quad Gopi Kiran Vadlapudi \\
+  Advanced Project in NLP, University of Twente \\
+  Supervisor: Minsi Li \quad January 2027}
+
+% Short in-text form for the corporate-author reference.
+\defcitealias{wp29_2014}{Article 29 Working Party, 2014}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/data}
+\input{sections/method}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+\input{sections/ai_statement}
+
+\nocite{wp29_2014}
+\bibliography{custom}
+% Note: acl.sty already sets \bibliographystyle{acl_natbib}
+
+\end{document}

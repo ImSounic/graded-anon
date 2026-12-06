@@ -1,0 +1,78 @@
+\section{Evaluation and results}
+\label{sec:results}
+
+\subsection{Metrics}
+
+\topic{We scored every tool with the measures that come with the court data
+set, so that our numbers can be compared with earlier work.} \todo{Evidence:
+TAB's official evaluation script \citep{pilan2022tab}; 95\% bootstrap
+intervals; for routing, review load in spans and minutes per $\alpha$ and
+the share of missed identifiers against the bound.}
+
+\topic{A detail only counts as hidden if it is hidden everywhere it
+appears.} \todo{Evidence: ER\textsubscript{di} and ER\textsubscript{qi}, the
+share of direct and quasi entities with every mention masked.}
+
+\topic{We also measured how much harmless text each tool hides, because
+hiding too much makes the text less useful.} \todo{Evidence: token
+precision (a hidden word is correct if any annotator hid it), recall and F1;
+weighted precision WP, which counts informative words more.}
+
+\subsection{Detection and review load (RQ1)}
+
+\planned{Topic sentence with the main RQ1 finding on TAB test: how much
+review routing saves at $\alpha = 0.05$ compared with checking a single
+detector's output, and whether the bound held.}
+
+% The paragraphs below are development-data results; replace the numbers
+% with test results once the test run is done.
+\topic{On the development data, the language model hid more direct details
+than any other tool, and much less harmless text than the tools that came
+close to it.} \todo{Evidence from the calibration half:
+ER\textsubscript{di} 0.985 against 0.969 (spaCy RoBERTa) and 0.949
+(GLiNER); token precision 0.693 against 0.422 and 0.509; best token F1,
+0.777.}
+
+\topic{The rule-based tool hid the least harmless text, but it missed more
+than half of the direct details.} \todo{Evidence: Presidio
+ER\textsubscript{di} 0.438, token precision 0.744.}
+
+\topic{Indirect details were hard for every tool: even the best one missed
+about one in eight.} \todo{Evidence: ER\textsubscript{qi} between 0.741
+and 0.879; the language model 0.855, spaCy large 0.879.}
+
+\topic{The language model is much slower than the other tools.}
+\todo{Evidence: 14.9 seconds per document on a cluster GPU against 0.04 to
+1.4 seconds for the others on a laptop; different hardware, so only the
+order of magnitude counts.}
+
+\topic{The model's own certainty was a weak guide to whether a detail was
+right, but agreement between tools was a much better one.} \todo{Evidence
+on the calibration half: AUROC 0.64 for the model's probability against
+0.79 for agreement combined with it; details marked by all four other tools
+were right 94\% of the time, details marked by none 43\%.}
+
+\todo{Table: all detectors on TAB test (ER\textsubscript{di},
+ER\textsubscript{qi}, token P/R/F1, WP, s/doc). Figure: review load against
+$\alpha$, with the empirical miss rate.}
+
+\subsection{Anonymisation levels (RQ2)}
+
+\planned{Topic sentence with the main RQ2 finding: whether attacker
+accuracy falls from L1 to L3 for both attackers, and whether coding
+agreement stays close to the ceiling at L2.}
+
+\topic{Our placeholders matched the human annotations: every person the
+annotators marked got exactly one placeholder.} \todo{Evidence: with the
+annotators' own markings, 141 of 141 direct entities on each half got one
+consistent placeholder; two placeholders cover two TAB entities where TAB
+splits one name.}
+
+\topic{With the language model's own findings, the few gaps came from names
+the model had missed, not from the placeholder step.} \todo{Evidence: 134
+of 141 (tuning half) and 132 of 141 (calibration half) consistent; every
+other entity had a mention the model did not find.}
+
+\todo{Table: per level, both attackers, RAT-Bench re-identification,
+$\kappa$ with interval, WP. Figure: privacy against usefulness (L0 to L3, one
+line per attacker).}

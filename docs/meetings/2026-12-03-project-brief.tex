@@ -1,0 +1,263 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+
+\setlist{nosep,leftmargin=1.3em,topsep=2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\definecolor{accent}{HTML}{1F4E79}
+\titleformat{\section}{\large\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt}{2pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{gray}Advanced Project in NLP, Topic 3: project brief, 3 December 2026}
+\fancyfoot[R]{\small\color{gray}\thepage}
+% Topic sentence: the first sentence of each paragraph, in bold, so the brief
+% can be read by its first sentences alone.
+\newcommand{\ts}[1]{\textbf{#1}}
+\newcommand{\best}[1]{\textbf{#1}}
+
+\begin{document}
+
+{\Large\bfseries\color{accent} Project brief: hiding personal details in research text with local AI models}\\[4pt]
+{\small Advanced Project in NLP (Topic 3), University of Twente.
+Sounic Akkaraju, Anusha Alagawadi, Gopi Kiran Vadlapudi. Supervisor: Minsi Li.
+Status on 3 December 2026.}
+
+\section{In short}
+\ts{Our AI model already hides personal details better than the standard tools.}
+It finds almost every name and case number (98.5\%), and it hides far less harmless text
+than the tools that find as many. We checked this on documents we never used while
+building it, so the result is not a product of tuning.
+
+\ts{Two things are still open: deciding which findings a person should check, and the
+privacy levels.} The model's own confidence is a poor guide to which findings are wrong,
+but the standard tools give a much better guide when we see whether they agree. All three
+privacy levels now run on the development documents; level 2 finds a vaguer description for
+about nine in ten details.
+
+\section{What we want to find out}
+\ts{We ask whether AI models that run on a researcher's own computer can help them remove
+personal details from text.} Researchers often may not send interview transcripts or
+case files to online services, so the model has to run locally. We split this into two
+questions.
+
+\ts{Question 1 is about saving checking time.} A person still has to check what the model
+hides. We want to send them only the findings the model is unsure about, with a guarantee on
+how many personal details slip through, and measure how much checking that saves.
+
+\ts{Question 2 is about how much to hide.} We compare three levels:
+\begin{itemize}
+\item \textbf{Level 1} replaces details that identify someone on their own (names, case
+  numbers) with labels such as ``[PERSON\_1]''. The same person always gets the same label.
+\item \textbf{Level 2} also makes details that identify someone only in combination (dates,
+  places, jobs) vaguer: for example, ``15 October 2004'' becomes ``2004''.
+\item \textbf{Level 3} removes those details instead.
+\end{itemize}
+For each level we will measure how easily an AI ``attacker'' can still guess who the person
+is, and how useful the text stays for research.
+
+\section{The data we use}
+\ts{We test on court judgments in which people marked every personal detail by hand.}
+The data set, TAB, holds English judgments of the European Court of Human Rights. For each
+judgment, annotators marked every detail that could reveal the person the case is about,
+and said whether it reveals them on its own (\emph{direct}) or only in combination
+(\emph{indirect}).
+
+\ts{We keep separate documents for building and for testing, so the results stay honest.}
+We split the 127 development documents once, at random: 63 for trying out settings and 64
+that we never tune on. A further 127 test documents are kept for the final numbers. Three
+other public or made-up data sets will follow for Question 2. We use no real participant data.
+
+\needspace{8\baselineskip}
+\section{What we built}
+\ts{We built the model, the tools to compare it with, and the three privacy levels.}
+\begin{itemize}
+\item \textbf{Five standard tools} for comparison, from simple pattern rules (Presidio) to
+  tools that recognise names (spaCy, GLiNER).
+\item \textbf{Our AI detector.} The model (Qwen3.5-9B) reads each document in short pieces
+  and lists the personal details it sees. Our code then finds those words in the text, because
+  models are bad at saying exactly where in a text something is.
+\item \textbf{A setup on the university computing cluster} that saves every answer of the
+  model, so we can test a fix without running the model again.
+\item \textbf{The three privacy levels}, with a log of every change. All three have run on
+  both development halves. 158 automatic tests check the code.
+\item \textbf{The report outline} in Overleaf, one file per section.
+\end{itemize}
+
+\section{Results}
+\ts{First, the standard tools give the same scores as in the paper that introduced the data
+set, so our scoring is correct.} On the test documents, all three tools that also appear in
+that paper are within 0.03 of its scores.
+
+\ts{Second, our model finds the most personal details while hiding much less harmless text
+than tools that find as many.} The table shows the 64 documents we never tuned on. In the
+first two columns, higher means more privacy; in the next two, higher means less harmless
+text is hidden, so the text stays more readable.
+
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Privacy: share fully hidden} & \multicolumn{2}{c}{Readability: share of hidden words} \\
+ & \multicolumn{2}{c}{} & \multicolumn{2}{c}{that really needed hiding} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Tool & Direct details & Indirect details & All words & Weighted \\
+\midrule
+Presidio (pattern rules)       & 0.44 & 0.74 & \best{0.74} & \best{0.77} \\
+Presidio, also organisations   & 0.45 & 0.79 & 0.53 & 0.60 \\
+spaCy RoBERTa (name finder)    & 0.97 & 0.82 & 0.42 & 0.49 \\
+spaCy large (name finder)      & 0.74 & \best{0.88} & 0.44 & 0.52 \\
+GLiNER (name finder)           & 0.95 & 0.84 & 0.51 & 0.58 \\
+\textbf{Our AI model}          & \best{0.985} & 0.86 & 0.69 & 0.73 \\
+\bottomrule
+\end{tabular}
+\end{center}
+``Weighted'' counts a wrongly hidden word by how much meaning it carries, so hiding
+``surgery'' costs more than hiding ``the''. The box at the end explains how each score is
+calculated.
+
+Presidio keeps the text readable but leaves more than half of the names and case numbers
+visible. The best name finder hides almost all of them, but more than half of what it hides
+is harmless. Our model is the only one that does both reasonably well. The price is speed:
+about 15 seconds per document, against under 2 seconds for the other tools.
+
+\ts{Third, a few small changes made the model much better.} We made these changes on the
+63 tuning documents only:
+\begin{itemize}
+\item The first instructions to the model often missed the main person's own name: 99 names
+  were left visible.
+\item We asked for every form of the person's name, and hid a name everywhere once it was
+  found anywhere in the document. Missed names fell from 99 to 25.
+\item A short filter removes words the model hides but should not, such as ``the
+  applicant'' or ``Article 6''. This left more harmless text readable and missed nothing new.
+\item Sometimes the model repeated one word until it ran out of space. Keeping what it wrote
+  before that point halved the missed names on the held-out documents (30 to 15).
+\end{itemize}
+
+\ts{Fourth, the model's own confidence is a weak guide to its mistakes, but agreement with
+the standard tools is a much better one.} This matters for Question 1, because we want to
+send only doubtful findings to a person. A score of 0.5 below means the guide is no better
+than guessing and 1.0 means it is perfect.
+
+\begin{center}\small
+\begin{tabular}{lc}
+\toprule
+How we judge whether a finding is right & Score on the held-out documents \\
+\midrule
+The model's own confidence                       & 0.64 \\
+How many of the four other tools also found it   & 0.76 \\
+Both combined                                    & \best{0.79} \\
+\bottomrule
+\end{tabular}
+\end{center}
+When all four tools agree with the model, 94\% of its findings are right; when none
+agrees, only 43\%. This costs no extra model time. The bigger risk, however, is details the
+model never finds: it misses almost no direct details, but it misses many indirect ones (558
+mentions on the held-out documents).
+
+\ts{Fifth, each person keeps one label throughout a document.} The annotators marked which
+mentions belong to the same person, so we could check this. Using their markings, all 141
+people on each half got one label each. Using our model's findings, 134 and 132 of 141 did;
+in the other cases the model had missed one of that person's mentions, so the gaps come from
+finding the details, not from the labelling.
+
+\begin{center}\small
+\begin{tabular}{lp{0.74\textwidth}}
+\toprule
+Original & \ldots by a Turkish national, Mr Cengiz Polat (`the applicant'), on 15 October 2004. \\
+Level 1  & \ldots by a Turkish national, [PERSON\_1] (`the applicant'), on 15 October 2004. \\
+Level 2  & \ldots by a Turkish national, [PERSON\_1] (`the applicant'), on 2004. \\
+Level 3  & \ldots by a Turkish national, [PERSON\_1] (`the applicant'), on [DATETIME]. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\ts{Sixth, level 2 finds a safe vaguer description for about nine in ten details.} The model
+is asked once for each indirect detail, with the text around it. Our code then rejects any
+answer that repeats the detail, or names the person or another detail of the document; a
+rejected detail is removed, as in level 3.
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+Share of indirect details made vaguer (the rest removed) & Tuning half & Held-out half \\
+\midrule
+Details marked by the annotators & 94\% & 94\% \\
+Details found by our model       & 91\% & 91\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+Most answers read well: ``Oxfordshire'' becomes ``a county in the United Kingdom'' and
+``722 other defendants'' becomes ``hundreds of other defendants''. Two problems remain. The
+answer does not always fit the sentence (``on 2004'' above), and it is not always true:
+``City Court of Hobro'', in Denmark, became ``a court in Sweden''. Our check cannot catch
+wrong facts, so we will check a sample by hand. Level 2 takes about 14 seconds per document.
+
+\section{What is left}
+\ts{The main work left is the checking guarantee for Question 1 and the attackers for
+Question 2.}
+\begin{itemize}
+\item \textbf{Question 1:} decide which findings go to a person, with the guarantee; run the
+  model once on the test documents; try a second model (Gemma 4 12B).
+\item \textbf{Question 2:} a hand check of level 2 descriptions; two AI attackers that try to
+  guess who the person is; the three other data sets; all three of us coding the same texts
+  to see whether the meaning survives.
+\item \textbf{Report:} the evidence under each paragraph, the tables and figures, and the
+  statement on how we used AI.
+\end{itemize}
+
+\ts{We plan to finish all experiments by 8 January, so the last week is only for writing.}
+\begin{itemize}
+\item Week of 7 December: the checking guarantee; review the level 2 output; set up the
+  attackers and the coding scheme.
+\item Week of 14 December: fix all settings; run the test documents and other data sets;
+  first attacker runs.
+\item By Friday 8 January: attackers on all three levels and the coding; no new experiments
+  after this.
+\item Friday 15 January 2027: draft report. Friday 29 January 2027: final report and
+  presentation.
+\end{itemize}
+
+\needspace{14\baselineskip}
+\section{Box: how the scores in the results table are calculated}
+\ts{All four scores come from the official scoring program that comes with the data set; it
+compares what a tool hid with what the annotators marked.} Each test document was marked by
+several annotators, and the program counts every annotator's markings separately.
+
+\ts{Privacy asks: of everything that had to be hidden, how much did the tool hide
+completely?} The program counts people and things (a person, a case number, a place), not
+single words. One counts as hidden only if \emph{every} mention of it is hidden: if
+``Mr Polat'' appears five times and the tool hides four, he still counts as not hidden,
+because the one visible mention gives him away.
+\begin{center}
+privacy score $=$ things fully hidden $\div$ things the annotators marked
+\end{center}
+For example, if the annotators marked 10 direct details and the tool fully hides 9, the
+score is $9 \div 10 = 0.90$. Direct details (names, case numbers) and indirect details
+(dates, places, jobs) are scored separately, which gives the two privacy columns.
+
+\ts{Readability asks the opposite question: of everything the tool hid, how much really
+needed hiding?} For each word the tool hid, the program checks how many annotators also
+marked it, and gives that share as credit.
+\begin{center}
+credit for one hidden word $=$ annotators who marked it $\div$ all annotators
+\end{center}
+For example, with two annotators, a tool hides 10 words: 6 that both marked (6 $\times$ 2 =
+12 points), 2 that one marked (2 points) and 2 harmless words that nobody marked (0 points).
+The score is $(12 + 2) \div (10 \times 2) = 0.70$. A low score means much harmless text is
+hidden, so the document becomes hard to read.
+
+\ts{The weighted score is the same, except that each word counts by how much information it
+carries.} For each hidden word, the program covers it up and asks a language model (BERT) to
+guess it from the words around it. A word that is easy to guess, like ``the'', gets a small
+weight; a word that is hard to guess, like ``surgery'', gets a large one. Hiding an
+informative word by mistake therefore costs more, which is closer to what a reader loses.
+
+\end{document}

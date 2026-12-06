@@ -1,0 +1,35 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\topic{A single missed mention can undo the protection, because it sits
+right next to the placeholder that was meant to hide it.} \todo{Example: in
+one judgment ``Mr Mark Wilkinson'' became [PERSON\_1] but a later ``Mr
+Wilkinson'' was not found and stayed in the text.}
+
+\topic{The language model sometimes got stuck repeating the same item, and
+without a fix this lost names from the start of a document.} \todo{Evidence:
+3 of 191 pieces on the calibration half; the lost opening pieces held 24 of
+the 30 direct identifiers it missed.}
+
+\topic{Because the court judgments are public, the language model may have
+seen them during training.} \todo{Evidence and what we do about it: the
+invented data sets alongside TAB.}
+
+\topic{Our name matching can still join two different people when nothing
+in the text shows their gender.} \todo{Example: ``Mr A. Polat'' and ``Ayse
+Polat'' get one placeholder.}
+
+\topic{The check on L2 rewrites only catches names written with a capital
+letter, so a rewrite can still be too specific.} \todo{Example: ``a court
+in ankara'' would pass; how often this happened in the sample we checked.}
+
+\todo{Other limitations: the bound covers annotated identifiers, not
+re-identification itself; conformal risk control assumes the test data
+resembles the calibration data; one annotator's choices define
+``correct''.}
+
+\todo{What we would do with more time or resources.}
+
+\todo{Ethics. Pseudonymised data is still personal data; a tool lowers risk
+but cannot certify legal anonymity; why only local models; the data we used
+and the authors as coders; risks of misuse of attacker models.}

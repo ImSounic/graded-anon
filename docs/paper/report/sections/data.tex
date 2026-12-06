@@ -1,0 +1,65 @@
+\section{Data and resources}
+\label{sec:data}
+
+% Course asks: which datasets, source, how built, properties, kind of
+% documents, how many, which labels, how and by whom labelled.
+\topic{Our main data set is a public collection of court judgments in which
+people marked every piece of text that could identify someone.} It is the
+Text Anonymization Benchmark
+(TAB).\footnote{\url{github.com/NorskRegnesentral/text-anonymization-benchmark}}
+TAB contains 1,268 English judgments of the European Court of Human Rights,
+released under the MIT licence \citep{pilan2022tab}. Each document comes
+with its full text and the annotations in the same record.
+
+\topic{Each marked piece of text records what kind of detail it is and
+whether it can identify a person on its own.} Annotators gave each mention a
+type (person, code, location, organisation, demographic, date, quantity,
+miscellaneous) and a masking decision: direct identifier, quasi-identifier,
+or no masking needed. They also linked mentions of the same entity, so a
+placeholder can be checked for consistency across mentions. Development and
+test documents were annotated by several annotators. \todo{Add counts:
+mentions per label and per type, and how many documents have more than one
+annotator (Table~\ref{tab:data}).}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Split & Docs & Use \\
+\midrule
+Train & 1,014 & not used \\
+Dev: tune & 63 & prompts and settings \\
+Dev: calibration & 64 & conformal calibration only \\
+Test & 127 & run once, frozen settings \\
+\bottomrule
+\end{tabular}
+\caption{TAB splits as we use them. \todo{add DialogPII, RAT-Bench and
+SynthPAI rows with their sizes.}}
+\label{tab:data}
+\end{table}
+
+\topic{We tuned our tools on one part of the data and kept other parts
+aside, so that our final results are not flattered by the tuning.} We split
+the TAB development set once, by a fixed seed, into a tuning half and a
+calibration half (Table~\ref{tab:data}). Conformal guarantees need
+calibration data that was not used for tuning, and the split is committed so
+that every run uses the same documents. The training set is not used,
+because none of our systems is trained. \todo{One sentence on why the test
+set is run only once.}
+
+\topic{Court judgments are not interviews, so we add three sets of invented
+texts that are closer to research data.} DialogPII \citep[CC BY
+4.0]{roller2026dialogpii} has synthetic interview-style dialogues with
+labelled identifier spans.\footnote{\url{zenodo.org/records/20863452}}
+RAT-Bench (English, MIT)\footnote{\url{hf.co/datasets/imperial-cpg/rat-bench}}
+and SynthPAI \citep[CC BY-NC-SA 4.0 data]{yukhymenko2024synthpai} come with
+known profile attributes, so an attacker's guesses can be
+scored.\footnote{\url{hf.co/datasets/RobinSta/SynthPAI}} \todo{For each:
+number of documents used, kind of text, which labels, how they were made.
+Our own derived data: anonymised L1 to L3 versions, the codebook and codes on
+about 30 DialogPII transcripts, the timing sample.}
+
+\topic{All the data we use is public or invented, so no real participant is
+put at risk by our project.} No human participants are involved beyond the
+three authors, who act as coders. \todo{Move the ethics discussion to
+Section~\ref{sec:discussion}; keep only the licence facts here.}
