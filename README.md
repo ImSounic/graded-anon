@@ -13,6 +13,24 @@ uv sync --extra bert --extra baselines   # + PyTorch (TAB weighted precision), s
 scripts/download_data.sh      # public datasets into data/raw (not committed)
 ```
 
+### Running it without the cluster
+
+Nothing in the code needs the cluster; only new LLM runs need a GPU. Two things are not in
+the repo:
+
+- **Data**: `scripts/download_data.sh` fetches TAB. Without bash (Windows), run
+  `git clone --depth 1 https://github.com/NorskRegnesentral/text-anonymization-benchmark data/raw/tab`.
+- **Saved outputs**: the detector spans (`results/runs/`) and the anonymised texts
+  (`results/levels/`) are ignored by git. Ask Sounic for the zip and unzip it in the repo root.
+
+With both in place, everything except new LLM runs works on a laptop without a GPU: the
+baselines (GLiNER is slow on CPU), scoring, `route_tab.py`, and `apply_levels.py` for L1 and
+L3, or L2 with `--replay`. For new LLM runs, use `llama-server` on your own GPU (below) or ask
+Sounic to run them on the cluster.
+
+Jupyter: `uv sync` installs `ipykernel`; choose `.venv` as the notebook's kernel and
+`from anon.data.tab import load_tab` works in a cell.
+
 ## Baselines on TAB
 
 ```bash
