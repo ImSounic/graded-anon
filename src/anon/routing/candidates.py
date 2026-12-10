@@ -19,7 +19,7 @@ import re
 from dataclasses import dataclass, field
 
 from anon import RESULTS_DIR
-from anon.data.tab import TabDocument, load_tab_dev_part
+from anon.data.tab import TabDocument, load_tab, load_tab_dev_part
 
 LLM_RUN = "llm_Qwen3.5-9B_v3_doc_filt"
 BASELINES = ("gliner_t0.3", "spacy_trf", "spacy_lg", "presidio_default")
@@ -135,10 +135,10 @@ def load_spans(part: str, run: str) -> dict[str, list]:
 
 def load_candidates(part: str, detectors: tuple[str, ...] = DETECTORS,
                     llm_run: str = LLM_RUN) -> list[DocCandidates]:
-    """Units and gold mentions of every document in `dev_tune` or `dev_calib`."""
+    """Units and gold mentions of every document in `dev_tune`, `dev_calib` or `test`."""
     runs = {d: load_spans(part, llm_run if d == "llm" else d) for d in detectors}
     out = []
-    for doc in load_tab_dev_part(part):
+    for doc in load_tab("test") if part == "test" else load_tab_dev_part(part):
         gold = gold_mentions(doc)
         units = build_units({d: runs[d].get(doc.doc_id, []) for d in detectors}, gold)
         out.append(DocCandidates(doc.doc_id, units, gold))

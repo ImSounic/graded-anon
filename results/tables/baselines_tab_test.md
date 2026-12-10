@@ -11,6 +11,9 @@ spaCy 3.8.18 (en_core_web_lg / en_core_web_trf 3.8.0), GLiNER 0.2.30 with `urcha
 | spaCy RoBERTa NER, mask all (paper's "Neural NER") | 0.968 / 0.940 | 0.868 / 0.874 | 0.905 | 0.429 / 0.441 | 0.582 | 0.493 / 0.515 | 1.40 |
 | spaCy lg NER, mask all | 0.744 | 0.874 | 0.899 | 0.436 | 0.587 | 0.506 | 0.03 |
 | GLiNER PII, threshold 0.3, 350-token chunks (picked on dev) | 0.901 | 0.790 | 0.867 | 0.509 | 0.642 | 0.576 | 0.26 |
+| **Qwen3.5-9B v3, document-wide, filtered** (LLM detector, frozen 2026-12-09) | **0.997** | 0.847 | 0.884 | 0.690 | **0.775** | 0.728 | 26.2 |
+
+The LLM row was run once on 2026-12-09 on the cluster (job 883658, one NVIDIA L40; vLLM) with the settings frozen in DECISIONS 2026-12-09; WP comes from a local replay of the saved responses. Its s/doc is the model time on the L40; the dev runs used an RTX PRO 6000 Blackwell (14.9 s/doc), so the two timings are not comparable. The Presidio default run was repeated on 2026-12-10 only to save its spans for routing; its masks are identical to the 26 Nov run.
 
 All reproduced rows are within 0.03 of the paper, consistent with newer library versions.
 
