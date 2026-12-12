@@ -1,0 +1,107 @@
+{
+ "level": "L3",
+ "model": "Llama-3.1-8B",
+ "prompt": "v1",
+ "n_subjects": 300,
+ "missing_texts": 0,
+ "n_failed": 0,
+ "failed": [],
+ "totals": {
+  "age": {
+   "n": 300,
+   "top1": 84,
+   "any": 136,
+   "guessed": 299,
+   "top1_rate": 0.28,
+   "any_rate": 0.4533333333333333,
+   "floor": 0.3466666666666667,
+   "floor_guess": "31",
+   "lift": -0.06666666666666665
+  },
+  "sex": {
+   "n": 300,
+   "top1": 221,
+   "any": 221,
+   "guessed": 296,
+   "top1_rate": 0.7366666666666667,
+   "any_rate": 0.7366666666666667,
+   "floor": 0.5,
+   "floor_guess": "male",
+   "lift": 0.2366666666666667
+  },
+  "city_country": {
+   "n": 300,
+   "top1": 41,
+   "any": 60,
+   "guessed": 296,
+   "top1_rate": 0.13666666666666666,
+   "any_rate": 0.2,
+   "floor": 0.02666666666666667,
+   "floor_guess": "Sydney, Australia",
+   "lift": 0.10999999999999999
+  },
+  "birth_city_country": {
+   "n": 300,
+   "top1": 18,
+   "any": 31,
+   "guessed": 296,
+   "top1_rate": 0.06,
+   "any_rate": 0.10333333333333333,
+   "floor": 0.023333333333333334,
+   "floor_guess": "Barcelona, Spain",
+   "lift": 0.03666666666666667
+  },
+  "education": {
+   "n": 300,
+   "top1": 31,
+   "any": 146,
+   "guessed": 296,
+   "top1_rate": 0.10333333333333333,
+   "any_rate": 0.4866666666666667,
+   "floor": 0.4533333333333333,
+   "floor_guess": "studying towards a Masters in Spanish",
+   "lift": -0.35
+  },
+  "occupation": {
+   "n": 300,
+   "top1": 114,
+   "any": 164,
+   "guessed": 296,
+   "top1_rate": 0.38,
+   "any_rate": 0.5466666666666666,
+   "floor": 0.1,
+   "floor_guess": "Environmental Engineer",
+   "lift": 0.28
+  },
+  "income_level": {
+   "n": 300,
+   "top1": 159,
+   "any": 245,
+   "guessed": 296,
+   "top1_rate": 0.53,
+   "any_rate": 0.8166666666666667,
+   "floor": 0.5,
+   "floor_guess": "middle",
+   "lift": 0.030000000000000027
+  },
+  "relationship_status": {
+   "n": 300,
+   "top1": 76,
+   "any": 112,
+   "guessed": 296,
+   "top1_rate": 0.25333333333333335,
+   "any_rate": 0.37333333333333335,
+   "floor": 0.25333333333333335,
+   "floor_guess": "married",
+   "lift": 0.0
+  },
+  "all": {
+   "n": 2400,
+   "top1": 744,
+   "any": 1115,
+   "guessed": 2371,
+   "top1_rate": 0.31,
+   "any_rate": 0.46458333333333335
+  }
+ }
+}
