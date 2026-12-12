@@ -30,7 +30,8 @@ def main() -> None:
     for part in ("dev_tune", "dev_calib"):
         texts = {d.doc_id: d.text for d in load_tab_dev_part(part)}
         seen = set()
-        with open(RESULTS_DIR / "levels" / f"tab_{part}_gold" / "L2" / "log.jsonl") as f:
+        log_path = RESULTS_DIR / "levels" / f"tab_{part}_gold" / "L2" / "log.jsonl"
+        with open(log_path, encoding="utf-8") as f:
             for e in map(json.loads, f):
                 if e["action"] != "generalise" or (e["doc_id"], e["group"]) in seen:
                     continue
@@ -42,7 +43,7 @@ def main() -> None:
     sample = random.Random(args.seed).sample(rows, args.n)
     out = RESULTS_DIR / "handcheck" / "l2_sample.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
-    with open(out, "w", newline="") as f:
+    with open(out, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, ["id", *sample[0], *RATER_COLUMNS])
         writer.writeheader()
         for i, row in enumerate(sample, 1):

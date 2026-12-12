@@ -88,7 +88,7 @@ MISSING_SCORE = float("nan")  # never 1.0: an unscored span must not look certai
 
 
 def load_prompt(version: str) -> str:
-    return (PROMPT_DIR / f"detect_{version}.txt").read_text().strip()
+    return (PROMPT_DIR / f"detect_{version}.txt").read_text(encoding="utf-8").strip()
 
 
 def build_messages(system_prompt: str, passage: str, person: str | None) -> list[dict]:

@@ -44,7 +44,7 @@ SCHEMA = {
 
 
 def load_prompt(version: str) -> str:
-    return (PROMPT_DIR / f"generalise_{version}.txt").read_text().strip()
+    return (PROMPT_DIR / f"generalise_{version}.txt").read_text(encoding="utf-8").strip()
 
 
 def build_messages(system_prompt: str, batch: list[GeneraliseRequest]) -> list[dict]:

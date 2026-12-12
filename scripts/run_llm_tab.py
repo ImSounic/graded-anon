@@ -58,7 +58,7 @@ def main() -> None:
     saved = args.replay or args.resume
     if saved:
         # Read fully before the output file (possibly the same path) is reopened for writing.
-        with open(saved) as f:
+        with open(saved, encoding="utf-8") as f:
             for line in f:
                 try:
                     r = json.loads(line)
@@ -79,12 +79,12 @@ def main() -> None:
     replayed_wall = None
     source_metrics = Path(args.replay).parent / "metrics.json" if args.replay else None
     if source_metrics and source_metrics.exists():
-        old = json.loads(source_metrics.read_text())
+        old = json.loads(source_metrics.read_text(encoding="utf-8"))
         replayed_wall = old.get("stats", {}).get("wall_seconds_per_doc")
 
     # Responses are appended as they arrive, so an interrupted run keeps what it paid for:
     # pass the file to --resume to ask the server only for the missing passages.
-    responses = (out_dir / "responses.jsonl").open("w")
+    responses = (out_dir / "responses.jsonl").open("w", encoding="utf-8", newline="\n")
     started = time.perf_counter()
     spans, masked = {}, {}
     for doc in tqdm(docs, desc=detector.name):
@@ -104,8 +104,8 @@ def main() -> None:
     wall = time.perf_counter() - started
     responses.close()
 
-    (out_dir / "spans.json").write_text(json.dumps(spans))
-    (out_dir / "masks.json").write_text(json.dumps(masked))
+    (out_dir / "spans.json").write_text(json.dumps(spans), encoding="utf-8", newline="\n")
+    (out_dir / "masks.json").write_text(json.dumps(masked), encoding="utf-8", newline="\n")
 
     records = detector.records
     n_entities = sum(r["n_entities"] for r in records)

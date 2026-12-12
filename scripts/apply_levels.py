@@ -75,7 +75,7 @@ def main() -> None:
     detected = None
     if args.spans != "gold":
         path = RESULTS_DIR / "runs" / f"tab_{args.part}_{args.spans}" / "spans.json"
-        detected = json.loads(path.read_text())
+        detected = json.loads(path.read_text(encoding="utf-8"))
         missing = [d.doc_id for d in docs if d.doc_id not in detected]
         if missing:
             parser.error(f"{len(missing)} documents are not in {path}, e.g. {missing[0]}")
@@ -88,7 +88,7 @@ def main() -> None:
         cache = {}
         saved = args.replay or args.resume
         if saved:  # read fully before the output file (possibly the same path) is reopened
-            with open(saved) as f:
+            with open(saved, encoding="utf-8") as f:
                 for line in f:
                     try:
                         r = json.loads(line)
@@ -105,11 +105,12 @@ def main() -> None:
         # generaliser model or prompt.
         settings = {"model": args.model, "prompt": args.prompt}
         saved_settings = base / "L2" / "settings.json"
-        if saved_settings.exists() and json.loads(saved_settings.read_text()) != settings:
+        if (saved_settings.exists()
+                and json.loads(saved_settings.read_text(encoding="utf-8")) != settings):
             parser.error(f"{saved_settings.parent} holds an L2 run with other settings "
-                         f"({saved_settings.read_text().strip()}); move it first")
+                         f"({saved_settings.read_text(encoding='utf-8').strip()}); move it first")
         saved_settings.parent.mkdir(parents=True, exist_ok=True)
-        saved_settings.write_text(json.dumps(settings) + "\n")
+        saved_settings.write_text(json.dumps(settings) + "\n", encoding="utf-8", newline="\n")
     for level in args.levels:
         out_dir = base / level
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -118,9 +119,11 @@ def main() -> None:
         # for: pass the file to --resume. Loaded responses this run did not reach (--limit,
         # a crash, a replay with other settings) are written back at the end, so a run never
         # loses responses from the file it was given.
-        responses = (out_dir / "responses.jsonl").open("w") if level == "L2" else None
+        responses = ((out_dir / "responses.jsonl").open("w", encoding="utf-8", newline="\n")
+                     if level == "L2" else None)
         written = set()
-        with ((out_dir / "docs.jsonl").open("w") as texts, (out_dir / "log.jsonl").open("w") as logs,
+        with ((out_dir / "docs.jsonl").open("w", encoding="utf-8", newline="\n") as texts,
+              (out_dir / "log.jsonl").open("w", encoding="utf-8", newline="\n") as logs,
               _keep_unwritten(responses, generaliser, written)):
             for doc in tqdm(docs, desc=level):
                 annotator = min(doc.annotations)  # also the one --spans gold uses

@@ -130,7 +130,8 @@ def build_units(spans: dict[str, list], gold: list[GoldMention]) -> list[Unit]:
 
 
 def load_spans(part: str, run: str) -> dict[str, list]:
-    return json.loads((RESULTS_DIR / "runs" / f"tab_{part}_{run}" / "spans.json").read_text())
+    path = RESULTS_DIR / "runs" / f"tab_{part}_{run}" / "spans.json"
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def load_candidates(part: str, detectors: tuple[str, ...] = DETECTORS,
