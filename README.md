@@ -206,7 +206,8 @@ uv run python scripts/filter_generic_spans.py --corpus ratbench --spans gliner_t
 ```
 
 It refuses to write if it drops any value RAT-Bench planted. Do not use it on DialogPII,
-whose gold annotates professions and relations as entities (see DECISIONS, 24 December).
+whose gold annotates professions and relations as entities (see DECISIONS, 24 December);
+`clean_dialogpii_spans.py` is the version for that corpus.
 
 **Merge two detector runs.** GLiNER misses 93% of SSNs and every card number on RAT-Bench;
 Presidio catches both. The union is the configuration we report there.
@@ -253,6 +254,31 @@ uv run python scripts/review_cost_curve.py
 
 All six are CPU-only except the attacker.
 
+## Thematic coding (RQ2, usefulness)
+
+Do people still assign the same themes after anonymisation? Three coders, 30 DialogPII
+transcripts, the codes and rules in `docs/codebook.md`.
+
+```bash
+# the levels, from the GLiNER and Presidio spans (L2 needs a server, see docs/HPC.md)
+uv run python scripts/run_baseline_corpus.py gliner --corpus dialogpii --threshold 0.3
+uv run python scripts/run_baseline_corpus.py presidio_default --corpus dialogpii
+uv run python scripts/union_spans.py --corpus dialogpii \
+    --runs gliner_t0.3 presidio_default --name gliner_presidio_union
+uv run python scripts/clean_dialogpii_spans.py --spans gliner_presidio_union
+uv run python scripts/apply_levels_corpus.py --corpus dialogpii \
+    --spans gliner_presidio_union_clean --levels L1 L3
+
+uv run python scripts/make_coding_sheets.py --pilot    # data/coding/pilot/<name>.xlsx
+uv run python scripts/coding_agreement.py --pilot      # agreement per code and pair
+uv run python scripts/make_coding_sheets.py            # data/coding/<name>.xlsx
+uv run python scripts/coding_agreement.py              # results/tables/coding_agreement.md
+```
+
+Make the main sheets once, on one computer, and commit them: `manifest.json` beside them is
+the key the analysis uses. A started sheet is not overwritten, but the script only sees the
+computer it runs on.
+
 ## Layout
 
 ```
@@ -262,6 +288,7 @@ src/anon/detectors/  detectors with a shared Span type (Presidio, spaCy NER, GLi
 src/anon/anonymise/  levels L1–L3, LLM generaliser for L2, decision log
 src/anon/llm/        chat client and versioned prompts
 src/anon/attack/     attribute-inference attacker and its scoring, incl. guessing floors
+src/anon/coding.py   thematic coding: who codes what, the sheets, Cohen's kappa
 src/anon/routing/    candidate units, scorers, conformal risk control
 src/anon/eval/       wrapper around TAB's official evaluation.py; pseudonym consistency check
 scripts/             runnable experiments, data download, HPC job scripts
@@ -272,4 +299,4 @@ docs/                plan, decisions, proposal, paper outline, research notes
 
 ## Data
 
-Only public or synthetic data. TAB (MIT), DialogPII (CC BY 4.0), RAT-Bench (MIT), SynthPAI (CC BY-NC-SA 4.0). Data is downloaded, never committed.
+Only public or synthetic data. TAB (MIT), DialogPII (CC BY 4.0), RAT-Bench (MIT), SynthPAI (CC BY-NC-SA 4.0). Data is downloaded, never committed, except the coding sheets in `data/coding/`, which hold DialogPII transcripts in original and anonymised form (Zenodo 20863452, CC BY 4.0).

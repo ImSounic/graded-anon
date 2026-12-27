@@ -82,7 +82,8 @@ def run_spans(raw: list) -> list[Span]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--corpus", default="synthpai", choices=sorted(CORPORA))
+    parser.add_argument("--corpus", "--part", default="synthpai", choices=sorted(CORPORA),
+                        help="--part is the name scripts/hpc/llm_tab.sbatch uses")
     parser.add_argument("--spans", required=True, help="detector run name, e.g. gliner_t0.3")
     parser.add_argument("--levels", nargs="+", default=list(LEVELS), choices=LEVELS)
     parser.add_argument("--limit", type=int, default=None, help="only the first N documents")

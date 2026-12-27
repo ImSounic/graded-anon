@@ -1,0 +1,234 @@
+{
+ "source": "DialogPII English, original dialogs; docs/codebook.md",
+ "seed": 20261227,
+ "drafting": [
+  "EN_therapy_1",
+  "EN_therapy_4",
+  "EN_therapy_5",
+  "EN_therapy_9",
+  "EN_therapy_16",
+  "EN_anamnesis_1",
+  "EN_anamnesis_5",
+  "EN_anamnesis_7",
+  "EN_anamnesis_14",
+  "EN_anamnesis_15"
+ ],
+ "pilot": [
+  "EN_therapy_4",
+  "EN_therapy_5",
+  "EN_anamnesis_5",
+  "EN_anamnesis_15"
+ ],
+ "coding": [
+  {
+   "doc_id": "EN_therapy_14",
+   "level": "L1",
+   "original": "sounic",
+   "second": "anusha",
+   "anonymised": "gopi"
+  },
+  {
+   "doc_id": "EN_therapy_10",
+   "level": "L2",
+   "original": "gopi",
+   "second": "sounic",
+   "anonymised": "anusha"
+  },
+  {
+   "doc_id": "EN_therapy_19",
+   "level": "L3",
+   "original": "sounic",
+   "second": "anusha",
+   "anonymised": "gopi"
+  },
+  {
+   "doc_id": "EN_therapy_13",
+   "level": "L1",
+   "original": "sounic",
+   "second": "anusha",
+   "anonymised": "gopi"
+  },
+  {
+   "doc_id": "EN_therapy_12",
+   "level": "L2",
+   "original": "gopi",
+   "second": "anusha",
+   "anonymised": "sounic"
+  },
+  {
+   "doc_id": "EN_therapy_18",
+   "level": "L3",
+   "original": "sounic",
+   "second": "gopi",
+   "anonymised": "anusha"
+  },
+  {
+   "doc_id": "EN_therapy_17",
+   "level": "L1",
+   "original": "gopi",
+   "second": "sounic",
+   "anonymised": "anusha"
+  },
+  {
+   "doc_id": "EN_therapy_20",
+   "level": "L2",
+   "original": "anusha",
+   "second": "sounic",
+   "anonymised": "gopi"
+  },
+  {
+   "doc_id": "EN_therapy_15",
+   "level": "L3",
+   "original": "gopi",
+   "second": "anusha",
+   "anonymised": "sounic"
+  },
+  {
+   "doc_id": "EN_therapy_2",
+   "level": "L1",
+   "original": "gopi",
+   "second": "sounic",
+   "anonymised": "anusha"
+  },
+  {
+   "doc_id": "EN_therapy_8",
+   "level": "L2",
+   "original": "anusha",
+   "second": "gopi",
+   "anonymised": "sounic"
+  },
+  {
+   "doc_id": "EN_therapy_11",
+   "level": "L3",
+   "original": "anusha",
+   "second": "sounic",
+   "anonymised": "gopi"
+  },
+  {
+   "doc_id": "EN_therapy_3",
+   "level": "L1",
+   "original": "anusha",
+   "second": "gopi",
+   "anonymised": "sounic"
+  },
+  {
+   "doc_id": "EN_therapy_7",
+   "level": "L2",
+   "original": "gopi",
+   "second": "anusha",
+   "anonymised": "sounic"
+  },
+  {
+   "doc_id": "EN_therapy_6",
+   "level": "L3",
+   "original": "gopi",
+   "second": "sounic",
+   "anonymised": "anusha"
+  },
+  {
+   "doc_id": "EN_anamnesis_17",
+   "level": "L1",
+   "original": "anusha",
+   "second": "sounic",
+   "anonymised": "gopi"
+  },
+  {
+   "doc_id": "EN_anamnesis_4",
+   "level": "L2",
+   "original": "sounic",
+   "second": "gopi",
+   "anonymised": "anusha"
+  },
+  {
+   "doc_id": "EN_anamnesis_20",
+   "level": "L3",
+   "original": "gopi",
+   "second": "anusha",
+   "anonymised": "sounic"
+  },
+  {
+   "doc_id": "EN_anamnesis_11",
+   "level": "L1",
+   "original": "gopi",
+   "second": "sounic",
+   "anonymised": "anusha"
+  },
+  {
+   "doc_id": "EN_anamnesis_12",
+   "level": "L2",
+   "original": "sounic",
+   "second": "gopi",
+   "anonymised": "anusha"
+  },
+  {
+   "doc_id": "EN_anamnesis_10",
+   "level": "L3",
+   "original": "anusha",
+   "second": "sounic",
+   "anonymised": "gopi"
+  },
+  {
+   "doc_id": "EN_anamnesis_19",
+   "level": "L1",
+   "original": "anusha",
+   "second": "gopi",
+   "anonymised": "sounic"
+  },
+  {
+   "doc_id": "EN_anamnesis_6",
+   "level": "L2",
+   "original": "sounic",
+   "second": "anusha",
+   "anonymised": "gopi"
+  },
+  {
+   "doc_id": "EN_anamnesis_2",
+   "level": "L3",
+   "original": "sounic",
+   "second": "anusha",
+   "anonymised": "gopi"
+  },
+  {
+   "doc_id": "EN_anamnesis_8",
+   "level": "L1",
+   "original": "sounic",
+   "second": "gopi",
+   "anonymised": "anusha"
+  },
+  {
+   "doc_id": "EN_anamnesis_18",
+   "level": "L2",
+   "original": "anusha",
+   "second": "gopi",
+   "anonymised": "sounic"
+  },
+  {
+   "doc_id": "EN_anamnesis_16",
+   "level": "L3",
+   "original": "anusha",
+   "second": "gopi",
+   "anonymised": "sounic"
+  },
+  {
+   "doc_id": "EN_anamnesis_9",
+   "level": "L1",
+   "original": "gopi",
+   "second": "anusha",
+   "anonymised": "sounic"
+  },
+  {
+   "doc_id": "EN_anamnesis_13",
+   "level": "L2",
+   "original": "anusha",
+   "second": "sounic",
+   "anonymised": "gopi"
+  },
+  {
+   "doc_id": "EN_anamnesis_3",
+   "level": "L3",
+   "original": "sounic",
+   "second": "gopi",
+   "anonymised": "anusha"
+  }
+ ]
+}

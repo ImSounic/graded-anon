@@ -80,3 +80,50 @@ def is_generic_mention(label: str, text: str) -> bool:
     if upper in {"DEM", "MISC", "NORP"} and normalised in GENERIC_ATTRIBUTES:
         return True
     return False
+
+
+# Relatives and partners, for corpora whose detectors tag "mum" alone as a person.
+RELATIVES = frozenset("""
+mum mom mummy mother dad daddy father parents son daughter kid kids child children baby
+brother sister sibling twin wife husband spouse partner fiance fiancee fiancé fiancée
+girlfriend boyfriend ex grandmother grandfather grandma grandpa granny gran nan nana
+grandad granddad grandparents grandson granddaughter grandchild grandchildren aunt auntie
+uncle cousin niece nephew mother-in-law father-in-law sister-in-law brother-in-law
+son-in-law daughter-in-law in-laws stepmother stepfather stepmum stepdad stepson
+stepdaughter flatmate housemate roommate mate relative family widow widower
+""".split())
+
+# Jobs people are called by in dialogs. Not in ROLES, which the RAT-Bench filter uses.
+JOBS = frozenset("""
+gp dentist receptionist paramedic officer constable surgeon physio physiotherapist midwife
+pharmacist landlord landlady lawyer solicitor plumber
+""".split())
+
+# Words that may stand before a role or relation without naming anyone.
+_LEADING = POSSESSIVES | frozenset("""
+a an the one two three four five both another other older younger eldest oldest youngest
+elder young new big little late only best close old first second twin half great maternal paternal
+""".split())
+
+
+def is_role_or_relation(text: str) -> bool:
+    """True for a bare role ("the doctor") or an unnamed relation ("my wife", "two sons").
+
+    DialogPII's gold annotates these as PROFESSION and PERSON_SOCIAL_RELATION, so there
+    they are indirect identifiers to keep, where RAT-Bench has nothing to say about them.
+    """
+    words = _normalise(text).replace("\u2019", "'").split()
+    if not words or " ".join(words) in PRONOUNS:
+        return False
+    rest = list(words)
+    while len(rest) > 1 and rest[0] in _LEADING:
+        rest = rest[1:]
+    if len(rest) == 1:
+        word = rest[0].removesuffix("'s")
+        known = ROLES | RELATIVES | JOBS
+        if word in known or word.removesuffix("s") in known:
+            return True
+    # Any other lower-case phrase led by a possessive: "my best friend's husband".
+    return (words[0] in POSSESSIVES and len(words) > 1
+            and " ".join(words[1:]) not in GENERIC_ATTRIBUTES | GENERIC_PLACES
+            and not any(w[:1].isupper() for w in text.split()[1:]))

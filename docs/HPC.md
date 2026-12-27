@@ -70,6 +70,17 @@ default effort it can repeat itself until the limit, so use `--reasoning-effort 
 resume needs the same prompt, limit, effort and temperature. Download without `--revision`: a
 pinned download leaves no `refs/main`, and the offline compute nodes then cannot find the model.
 
+### L2 for the thematic coding (DialogPII)
+
+Copy the cleaned spans and the English dialogs up first, then:
+
+```bash
+ANON_SCRIPT=apply_levels_corpus.py sbatch --time=01:15:00 scripts/hpc/llm_tab.sbatch \
+    Qwen/Qwen3.5-9B dialogpii --spans gliner_presidio_union_clean --levels L2
+```
+
+The texts end up in `results/levels/dialogpii_gliner_presidio_union_clean/L2/`.
+
 ## Notes
 
 - Jobs go to partition `dmb` (Sounic's research-group account). `students` only admits the Slurm account `students` and `main` had multi-day queues. The job asks for one Lovelace GPU (L40 or L40S, 48 GB) so all reported timings come from one GPU class; smoke tests can override with `--gres=gpu:1 --constraint="l40|l40s|a40|rtx6000pro"`.
