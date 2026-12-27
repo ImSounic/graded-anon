@@ -1,0 +1,155 @@
+{
+ "source": "tab_dev_calib",
+ "target": "dialogpii",
+ "base_risk_source": 0.04118152368737352,
+ "base_risk_target": 0.14317415586131454,
+ "detectors": [
+  "gliner_t0.3",
+  "spacy_trf",
+  "spacy_lg",
+  "presidio_default"
+ ],
+ "beta": 0.1,
+ "n_source": 64,
+ "n_target": 147,
+ "floor_source": 0.04118152368737352,
+ "floor_target": 0.14317415586131454,
+ "rows": [
+  {
+   "alpha": 0.01,
+   "setting": "in-domain",
+   "t_keep": 0.0,
+   "base_risk": 0.04118152368737352,
+   "feasible": false,
+   "miss_rate": 0.04118152368737352,
+   "held": "n/a",
+   "review_share": 0.7059708226801023,
+   "auto_keep": 0.0,
+   "auto_mask": 30.546875
+  },
+  {
+   "alpha": 0.01,
+   "setting": "transferred",
+   "t_keep": 0.0,
+   "base_risk": 0.14317415586131454,
+   "feasible": false,
+   "miss_rate": 0.14317415586131454,
+   "held": "n/a",
+   "review_share": 0.7408195253022839,
+   "auto_keep": 0.0,
+   "auto_mask": 15.748299319727892
+  },
+  {
+   "alpha": 0.01,
+   "setting": "recalibrated",
+   "t_keep": null,
+   "base_risk": 0.14317415586131454,
+   "feasible": false,
+   "miss_rate": 0.144008797448656,
+   "held": 0.0,
+   "review_share": 0.7073664913026639
+  },
+  {
+   "alpha": 0.05,
+   "setting": "in-domain",
+   "t_keep": 0.0,
+   "base_risk": 0.04118152368737352,
+   "feasible": true,
+   "miss_rate": 0.04118152368737352,
+   "held": "yes",
+   "review_share": 0.7059708226801023,
+   "auto_keep": 0.0,
+   "auto_mask": 30.546875
+  },
+  {
+   "alpha": 0.05,
+   "setting": "transferred",
+   "t_keep": 0.0,
+   "base_risk": 0.14317415586131454,
+   "feasible": false,
+   "miss_rate": 0.14317415586131454,
+   "held": "n/a",
+   "review_share": 0.7408195253022839,
+   "auto_keep": 0.0,
+   "auto_mask": 15.748299319727892
+  },
+  {
+   "alpha": 0.05,
+   "setting": "recalibrated",
+   "t_keep": null,
+   "base_risk": 0.14317415586131454,
+   "feasible": false,
+   "miss_rate": 0.14281662753429084,
+   "held": 0.0,
+   "review_share": 0.6698758509932669
+  },
+  {
+   "alpha": 0.1,
+   "setting": "in-domain",
+   "t_keep": 0.5,
+   "base_risk": 0.04118152368737352,
+   "feasible": true,
+   "miss_rate": 0.06624082135890481,
+   "held": "yes",
+   "review_share": 0.35148142577831254,
+   "auto_keep": 36.828125,
+   "auto_mask": 30.546875
+  },
+  {
+   "alpha": 0.1,
+   "setting": "transferred",
+   "t_keep": 0.5,
+   "base_risk": 0.14317415586131454,
+   "feasible": false,
+   "miss_rate": 0.27824764997990864,
+   "held": "n/a",
+   "review_share": 0.1876399462606359,
+   "auto_keep": 33.61224489795919,
+   "auto_mask": 15.748299319727892
+  },
+  {
+   "alpha": 0.1,
+   "setting": "recalibrated",
+   "t_keep": null,
+   "base_risk": 0.14317415586131454,
+   "feasible": false,
+   "miss_rate": 0.14044452700956847,
+   "held": 0.0,
+   "review_share": 0.6961052839051483
+  },
+  {
+   "alpha": 0.2,
+   "setting": "in-domain",
+   "t_keep": 0.75,
+   "base_risk": 0.04118152368737352,
+   "feasible": true,
+   "miss_rate": 0.1257583093856401,
+   "held": "yes",
+   "review_share": 0.2006316739359302,
+   "auto_keep": 52.5,
+   "auto_mask": 30.546875
+  },
+  {
+   "alpha": 0.2,
+   "setting": "transferred",
+   "t_keep": 0.75,
+   "base_risk": 0.14317415586131454,
+   "feasible": true,
+   "miss_rate": 0.3949260102880386,
+   "held": "NO",
+   "review_share": 0.10747872816838334,
+   "auto_keep": 38.48299319727891,
+   "auto_mask": 15.748299319727892
+  },
+  {
+   "alpha": 0.2,
+   "setting": "recalibrated",
+   "t_keep": null,
+   "base_risk": 0.14317415586131454,
+   "feasible": true,
+   "miss_rate": 0.14031184170404803,
+   "held": 1.0,
+   "review_share": 0.6762385369205115
+  }
+ ]
+}

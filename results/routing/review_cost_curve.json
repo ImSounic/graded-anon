@@ -1,0 +1,399 @@
+{
+ "beta": 0.1,
+ "splits": 30,
+ "detectors": [
+  "gliner_t0.3",
+  "spacy_trf",
+  "spacy_lg",
+  "presidio_default"
+ ],
+ "corpora": {
+  "dialogpii": {
+   "base_risk": 0.14317415586131454,
+   "n_docs": 147,
+   "points": [
+    {
+     "alpha": 0.01,
+     "feasible": false,
+     "base_risk": 0.14317415586131454
+    },
+    {
+     "alpha": 0.02,
+     "feasible": false,
+     "base_risk": 0.14317415586131454
+    },
+    {
+     "alpha": 0.03,
+     "feasible": false,
+     "base_risk": 0.14317415586131454
+    },
+    {
+     "alpha": 0.05,
+     "feasible": false,
+     "base_risk": 0.14317415586131454
+    },
+    {
+     "alpha": 0.075,
+     "feasible": false,
+     "base_risk": 0.14317415586131454
+    },
+    {
+     "alpha": 0.1,
+     "feasible": false,
+     "base_risk": 0.14317415586131454
+    },
+    {
+     "alpha": 0.125,
+     "feasible": false,
+     "base_risk": 0.14317415586131454
+    },
+    {
+     "alpha": 0.15,
+     "feasible": true,
+     "base_risk": 0.14317415586131454,
+     "review_share": 0.6905189992327315,
+     "review_sd": 0.05615485580487422,
+     "miss_rate": 0.1440948924073227,
+     "held_fraction": 0.8333333333333334,
+     "auto_keep_per_doc": 0.0,
+     "auto_mask_per_doc": 18.800900900900903
+    },
+    {
+     "alpha": 0.2,
+     "feasible": true,
+     "base_risk": 0.14317415586131454,
+     "review_share": 0.6917127515679878,
+     "review_sd": 0.0565427742793426,
+     "miss_rate": 0.14075174225435413,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 0.0,
+     "auto_mask_per_doc": 19.059009009009007
+    },
+    {
+     "alpha": 0.25,
+     "feasible": true,
+     "base_risk": 0.14317415586131454,
+     "review_share": 0.6824818553740817,
+     "review_sd": 0.05861180801683132,
+     "miss_rate": 0.1406269901699716,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 0.0,
+     "auto_mask_per_doc": 19.370720720720723
+    },
+    {
+     "alpha": 0.3,
+     "feasible": true,
+     "base_risk": 0.14317415586131454,
+     "review_share": 0.19723773219708066,
+     "review_sd": 0.15260555351699817,
+     "miss_rate": 0.2661744856587985,
+     "held_fraction": 0.9666666666666667,
+     "auto_keep_per_doc": 30.36306306306306,
+     "auto_mask_per_doc": 18.420720720720723
+    },
+    {
+     "alpha": 0.4,
+     "feasible": true,
+     "base_risk": 0.14317415586131454,
+     "review_share": 0.11665930468163485,
+     "review_sd": 0.05930515749733589,
+     "miss_rate": 0.31055518650065755,
+     "held_fraction": 0.8333333333333334,
+     "auto_keep_per_doc": 34.957657657657656,
+     "auto_mask_per_doc": 18.74414414414414
+    },
+    {
+     "alpha": 0.5,
+     "feasible": true,
+     "base_risk": 0.14317415586131454,
+     "review_share": 0.06258291649028924,
+     "review_sd": 0.05480853039116268,
+     "miss_rate": 0.3966763475658778,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 38.568918918918925,
+     "auto_mask_per_doc": 18.439189189189186
+    }
+   ]
+  },
+  "ratbench_d1": {
+   "base_risk": 0.0,
+   "n_docs": 100,
+   "points": [
+    {
+     "alpha": 0.01,
+     "feasible": true,
+     "base_risk": 0.0,
+     "review_share": 1.0,
+     "review_sd": 0.0,
+     "miss_rate": 0.0,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 0.0,
+     "auto_mask_per_doc": 0.0
+    },
+    {
+     "alpha": 0.02,
+     "feasible": true,
+     "base_risk": 0.0,
+     "review_share": 1.0,
+     "review_sd": 0.0,
+     "miss_rate": 0.0,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 0.0,
+     "auto_mask_per_doc": 0.0
+    },
+    {
+     "alpha": 0.03,
+     "feasible": true,
+     "base_risk": 0.0,
+     "review_share": 0.9222538103389977,
+     "review_sd": 0.1982278688049656,
+     "miss_rate": 0.005523809523809525,
+     "held_fraction": 0.8666666666666667,
+     "auto_keep_per_doc": 6.145333333333332,
+     "auto_mask_per_doc": 0.0
+    },
+    {
+     "alpha": 0.05,
+     "feasible": true,
+     "base_risk": 0.0,
+     "review_share": 0.6329353819207076,
+     "review_sd": 0.27957725530398597,
+     "miss_rate": 0.0186031746031746,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 29.13733333333333,
+     "auto_mask_per_doc": 0.0
+    },
+    {
+     "alpha": 0.075,
+     "feasible": true,
+     "base_risk": 0.0,
+     "review_share": 0.42348212901327337,
+     "review_sd": 0.014683952493272657,
+     "miss_rate": 0.02187301587301587,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 45.44133333333332,
+     "auto_mask_per_doc": 0.0
+    },
+    {
+     "alpha": 0.1,
+     "feasible": true,
+     "base_risk": 0.0,
+     "review_share": 0.42522566572584836,
+     "review_sd": 0.011865866205812444,
+     "miss_rate": 0.02355555555555556,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 45.309999999999995,
+     "auto_mask_per_doc": 0.0
+    },
+    {
+     "alpha": 0.125,
+     "feasible": true,
+     "base_risk": 0.0,
+     "review_share": 0.42496473217363934,
+     "review_sd": 0.014901934585487447,
+     "miss_rate": 0.02288888888888889,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 45.187333333333335,
+     "auto_mask_per_doc": 0.0
+    },
+    {
+     "alpha": 0.15,
+     "feasible": true,
+     "base_risk": 0.0,
+     "review_share": 0.42033997561666253,
+     "review_sd": 0.014063160858049298,
+     "miss_rate": 0.027333333333333338,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 46.16666666666667,
+     "auto_mask_per_doc": 0.0
+    },
+    {
+     "alpha": 0.2,
+     "feasible": true,
+     "base_risk": 0.0,
+     "review_share": 0.41943426866378375,
+     "review_sd": 0.01209556307238117,
+     "miss_rate": 0.024825396825396823,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 45.93533333333333,
+     "auto_mask_per_doc": 0.0
+    },
+    {
+     "alpha": 0.25,
+     "feasible": true,
+     "base_risk": 0.0,
+     "review_share": 0.41957754597239677,
+     "review_sd": 0.01303218811047152,
+     "miss_rate": 0.021142857142857144,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 45.69866666666667,
+     "auto_mask_per_doc": 0.0
+    },
+    {
+     "alpha": 0.3,
+     "feasible": true,
+     "base_risk": 0.0,
+     "review_share": 0.41593345050407465,
+     "review_sd": 0.0311785082000511,
+     "miss_rate": 0.04977222222222222,
+     "held_fraction": 0.9333333333333333,
+     "auto_keep_per_doc": 46.01733333333333,
+     "auto_mask_per_doc": 0.0
+    },
+    {
+     "alpha": 0.4,
+     "feasible": true,
+     "base_risk": 0.0,
+     "review_share": 0.3505557875930341,
+     "review_sd": 0.053050289939740154,
+     "miss_rate": 0.2632031746031746,
+     "held_fraction": 0.7333333333333333,
+     "auto_keep_per_doc": 51.314,
+     "auto_mask_per_doc": 0.0
+    },
+    {
+     "alpha": 0.5,
+     "feasible": true,
+     "base_risk": 0.0,
+     "review_share": 0.30512467874328897,
+     "review_sd": 0.04063818503668439,
+     "miss_rate": 0.3725912698412699,
+     "held_fraction": 0.9,
+     "auto_keep_per_doc": 54.727999999999994,
+     "auto_mask_per_doc": 0.0
+    }
+   ]
+  },
+  "tab": {
+   "base_risk": 0.04118152368737352,
+   "n_docs": 64,
+   "points": [
+    {
+     "alpha": 0.01,
+     "feasible": false,
+     "base_risk": 0.04118152368737352
+    },
+    {
+     "alpha": 0.02,
+     "feasible": false,
+     "base_risk": 0.04118152368737352
+    },
+    {
+     "alpha": 0.03,
+     "feasible": false,
+     "base_risk": 0.04118152368737352
+    },
+    {
+     "alpha": 0.05,
+     "feasible": true,
+     "base_risk": 0.04118152368737352,
+     "review_share": 0.7081394558982204,
+     "review_sd": 0.008709265799548456,
+     "miss_rate": 0.04138132632147649,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 0.0,
+     "auto_mask_per_doc": 30.586458333333333
+    },
+    {
+     "alpha": 0.075,
+     "feasible": true,
+     "base_risk": 0.04118152368737352,
+     "review_share": 0.7069804796415654,
+     "review_sd": 0.0115563928269035,
+     "miss_rate": 0.03999527215472629,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 0.0,
+     "auto_mask_per_doc": 30.288541666666667
+    },
+    {
+     "alpha": 0.1,
+     "feasible": true,
+     "base_risk": 0.04118152368737352,
+     "review_share": 0.4329693927546469,
+     "review_sd": 0.14426726752258603,
+     "miss_rate": 0.05907714309389964,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 28.316666666666666,
+     "auto_mask_per_doc": 30.9625
+    },
+    {
+     "alpha": 0.125,
+     "feasible": true,
+     "base_risk": 0.04118152368737352,
+     "review_share": 0.34745791919545077,
+     "review_sd": 0.02753690403597232,
+     "miss_rate": 0.06912238284199808,
+     "held_fraction": 0.9666666666666667,
+     "auto_keep_per_doc": 37.052083333333336,
+     "auto_mask_per_doc": 30.41875
+    },
+    {
+     "alpha": 0.15,
+     "feasible": true,
+     "base_risk": 0.04118152368737352,
+     "review_share": 0.28784652404004185,
+     "review_sd": 0.07509006996561822,
+     "miss_rate": 0.09351163520296228,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 43.223958333333336,
+     "auto_mask_per_doc": 30.064583333333335
+    },
+    {
+     "alpha": 0.2,
+     "feasible": true,
+     "base_risk": 0.04118152368737352,
+     "review_share": 0.2029517091424701,
+     "review_sd": 0.0114867001057805,
+     "miss_rate": 0.1222772499149485,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 52.10729166666667,
+     "auto_mask_per_doc": 30.508333333333333
+    },
+    {
+     "alpha": 0.25,
+     "feasible": true,
+     "base_risk": 0.04118152368737352,
+     "review_share": 0.20055609725124043,
+     "review_sd": 0.00810644118829544,
+     "miss_rate": 0.12363427439302986,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 52.35104166666667,
+     "auto_mask_per_doc": 30.403125
+    },
+    {
+     "alpha": 0.3,
+     "feasible": true,
+     "base_risk": 0.04118152368737352,
+     "review_share": 0.19960034656839995,
+     "review_sd": 0.009496468526871948,
+     "miss_rate": 0.12665263459202042,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 53.010416666666664,
+     "auto_mask_per_doc": 30.510416666666668
+    },
+    {
+     "alpha": 0.4,
+     "feasible": true,
+     "base_risk": 0.04118152368737352,
+     "review_share": 0.006354916067146283,
+     "review_sd": 0.034222270357089773,
+     "miss_rate": 0.3304917757773396,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 71.71770833333333,
+     "auto_mask_per_doc": 30.415625
+    },
+    {
+     "alpha": 0.5,
+     "feasible": true,
+     "base_risk": 0.04118152368737352,
+     "review_share": 0.0,
+     "review_sd": 0.0,
+     "miss_rate": 0.34095135070133825,
+     "held_fraction": 1.0,
+     "auto_keep_per_doc": 72.80104166666666,
+     "auto_mask_per_doc": 29.95625
+    }
+   ]
+  }
+ }
+}

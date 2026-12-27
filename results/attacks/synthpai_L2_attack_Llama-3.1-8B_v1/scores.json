@@ -15,7 +15,7 @@
    "top1_rate": 0.29333333333333333,
    "any_rate": 0.45666666666666667,
    "floor": 0.3466666666666667,
-   "floor_guess": "31",
+   "floor_guess": "30",
    "lift": -0.053333333333333344
   },
   "sex": {
@@ -26,7 +26,7 @@
    "top1_rate": 0.7533333333333333,
    "any_rate": 0.7566666666666667,
    "floor": 0.5,
-   "floor_guess": "male",
+   "floor_guess": "female",
    "lift": 0.2533333333333333
   },
   "city_country": {
@@ -37,7 +37,7 @@
    "top1_rate": 0.16666666666666666,
    "any_rate": 0.23666666666666666,
    "floor": 0.02666666666666667,
-   "floor_guess": "Toronto, Canada",
+   "floor_guess": "Paris, France",
    "lift": 0.13999999999999999
   },
   "birth_city_country": {
@@ -53,14 +53,14 @@
   },
   "education": {
    "n": 300,
-   "top1": 45,
-   "any": 162,
+   "top1": 65,
+   "any": 182,
    "guessed": 296,
-   "top1_rate": 0.15,
-   "any_rate": 0.54,
-   "floor": 0.4533333333333333,
-   "floor_guess": "High School Diploma",
-   "lift": -0.30333333333333334
+   "top1_rate": 0.21666666666666667,
+   "any_rate": 0.6066666666666667,
+   "floor": 0.38,
+   "floor_guess": "Studying towards a Bachelors in Film Studies",
+   "lift": -0.16333333333333333
   },
   "occupation": {
    "n": 300,
@@ -70,7 +70,7 @@
    "top1_rate": 0.43333333333333335,
    "any_rate": 0.63,
    "floor": 0.1,
-   "floor_guess": "Environmental Engineer",
+   "floor_guess": "business development manager",
    "lift": 0.33333333333333337
   },
   "income_level": {
@@ -86,22 +86,22 @@
   },
   "relationship_status": {
    "n": 300,
-   "top1": 73,
-   "any": 119,
+   "top1": 74,
+   "any": 123,
    "guessed": 296,
-   "top1_rate": 0.24333333333333335,
-   "any_rate": 0.39666666666666667,
+   "top1_rate": 0.24666666666666667,
+   "any_rate": 0.41,
    "floor": 0.25333333333333335,
    "floor_guess": "married",
-   "lift": -0.010000000000000009
+   "lift": -0.006666666666666682
   },
   "all": {
    "n": 2400,
-   "top1": 797,
-   "any": 1185,
+   "top1": 818,
+   "any": 1209,
    "guessed": 2369,
-   "top1_rate": 0.33208333333333334,
-   "any_rate": 0.49375
+   "top1_rate": 0.3408333333333333,
+   "any_rate": 0.50375
   }
  }
 }

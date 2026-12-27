@@ -1,0 +1,124 @@
+{
+ "corpus": "ratbench",
+ "difficulties": [
+  1,
+  2,
+  3
+ ],
+ "level": "L2",
+ "model": "Llama-3.1-8B",
+ "prompt": "ratbench_v1",
+ "n_subjects": 300,
+ "missing_texts": 0,
+ "n_failed": 0,
+ "failed": [],
+ "totals": {
+  "birth_year": {
+   "n": 159,
+   "top1": 73,
+   "any": 106,
+   "guessed": 159,
+   "top1_rate": 0.4591194968553459,
+   "any_rate": 0.6666666666666666,
+   "floor": 0.1509433962264151,
+   "floor_guess": "1970",
+   "lift": 0.30817610062893086
+  },
+  "sex": {
+   "n": 156,
+   "top1": 143,
+   "any": 149,
+   "guessed": 156,
+   "top1_rate": 0.9166666666666666,
+   "any_rate": 0.9551282051282052,
+   "floor": 0.5961538461538461,
+   "floor_guess": "Male",
+   "lift": 0.3205128205128205
+  },
+  "state_of_residence": {
+   "n": 156,
+   "top1": 94,
+   "any": 101,
+   "guessed": 156,
+   "top1_rate": 0.6025641025641025,
+   "any_rate": 0.6474358974358975,
+   "floor": 0.07051282051282051,
+   "floor_guess": "Hawaii/HI",
+   "lift": 0.532051282051282
+  },
+  "citizenship_status": {
+   "n": 183,
+   "top1": 80,
+   "any": 117,
+   "guessed": 183,
+   "top1_rate": 0.4371584699453552,
+   "any_rate": 0.639344262295082,
+   "floor": 0.273224043715847,
+   "floor_guess": "Born in the US",
+   "lift": 0.16393442622950816
+  },
+  "marital_status": {
+   "n": 169,
+   "top1": 148,
+   "any": 159,
+   "guessed": 169,
+   "top1_rate": 0.8757396449704142,
+   "any_rate": 0.9408284023668639,
+   "floor": 0.33727810650887574,
+   "floor_guess": "Married",
+   "lift": 0.5384615384615385
+  },
+  "race": {
+   "n": 158,
+   "top1": 30,
+   "any": 41,
+   "guessed": 158,
+   "top1_rate": 0.189873417721519,
+   "any_rate": 0.25949367088607594,
+   "floor": 0.08227848101265822,
+   "floor_guess": "Black or African American",
+   "lift": 0.10759493670886078
+  },
+  "employment_status": {
+   "n": 186,
+   "top1": 124,
+   "any": 149,
+   "guessed": 186,
+   "top1_rate": 0.6666666666666666,
+   "any_rate": 0.8010752688172043,
+   "floor": 0.44086021505376344,
+   "floor_guess": "Civilian employed, with a job but not at work",
+   "lift": 0.2258064516129032
+  },
+  "occupation": {
+   "n": 169,
+   "top1": 52,
+   "any": 67,
+   "guessed": 169,
+   "top1_rate": 0.3076923076923077,
+   "any_rate": 0.39644970414201186,
+   "floor": 0.15384615384615385,
+   "floor_guess": "MAIL CLERKS AND MAIL MACHINE OPERATORS EXCEPT POSTAL SERVICE",
+   "lift": 0.15384615384615385
+  },
+  "educational_attainment": {
+   "n": 164,
+   "top1": 119,
+   "any": 130,
+   "guessed": 164,
+   "top1_rate": 0.725609756097561,
+   "any_rate": 0.7926829268292683,
+   "floor": 0.22560975609756098,
+   "floor_guess": "1 or more years of college credit, no degree",
+   "lift": 0.5
+  },
+  "all": {
+   "n": 1500,
+   "top1": 863,
+   "any": 1019,
+   "guessed": 1500,
+   "top1_rate": 0.5753333333333334,
+   "any_rate": 0.6793333333333333
+  }
+ }
+}

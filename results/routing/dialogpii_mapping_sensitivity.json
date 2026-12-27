@@ -1,0 +1,143 @@
+{
+ "detectors": [
+  "gliner_t0.3",
+  "spacy_trf",
+  "spacy_lg",
+  "presidio_default"
+ ],
+ "rows": [
+  {
+   "kind": "gold",
+   "variant": "as-published",
+   "dropped": [],
+   "n_gold": 5042,
+   "base_risk": 0.14317415586131454,
+   "coverage": {
+    "gliner_t0.3": 0.7318524395081317,
+    "spacy_trf": 0.6705672352241174,
+    "spacy_lg": 0.6642205474018247,
+    "presidio_default": 0.532130107100357
+   }
+  },
+  {
+   "kind": "gold",
+   "variant": "no-roles",
+   "dropped": [
+    "PERSON_SOCIAL_RELATION",
+    "PROFESSION"
+   ],
+   "n_gold": 3999,
+   "base_risk": 0.07151349531394752,
+   "coverage": {
+    "gliner_t0.3": 0.77344336084021,
+    "spacy_trf": 0.8427106776694173,
+    "spacy_lg": 0.8162040510127532,
+    "presidio_default": 0.668417104276069
+   }
+  },
+  {
+   "kind": "gold",
+   "variant": "no-roles-no-misc",
+   "dropped": [
+    "MISC",
+    "PERSON_SOCIAL_RELATION",
+    "PRODUCT",
+    "PROFESSION",
+    "QUANTITY"
+   ],
+   "n_gold": 3662,
+   "base_risk": 0.04618533060557046,
+   "coverage": {
+    "gliner_t0.3": 0.8260513380666302,
+    "spacy_trf": 0.8694702348443474,
+    "spacy_lg": 0.838612779901693,
+    "presidio_default": 0.7209175314036046
+   }
+  },
+  {
+   "kind": "gold",
+   "variant": "names-and-codes",
+   "dropped": [
+    "DATETIME",
+    "DATETIME_AGE",
+    "LOC_CITY",
+    "LOC_COUNTRY",
+    "LOC_OTHER",
+    "MISC",
+    "ORG",
+    "PERSON_SOCIAL_RELATION",
+    "PRODUCT",
+    "PROFESSION",
+    "QUANTITY"
+   ],
+   "n_gold": 2073,
+   "base_risk": 0.053970959885504995,
+   "coverage": {
+    "gliner_t0.3": 0.8572117703810902,
+    "spacy_trf": 0.8041485769416304,
+    "spacy_lg": 0.8205499276410999,
+    "presidio_default": 0.8335745296671491
+   }
+  },
+  {
+   "kind": "split",
+   "variant": "as-published",
+   "direct_types": [
+    "CODE",
+    "CODE_PHONE",
+    "CODE_URL",
+    "LOC_HOUSENUMBER",
+    "LOC_STREET",
+    "LOC_ZIP",
+    "PERSON",
+    "PERSON_EMAIL"
+   ],
+   "n_direct": 2073,
+   "n_quasi": 2969,
+   "base_risk": 0.14317415586131454
+  },
+  {
+   "kind": "split",
+   "variant": "narrow (no address parts)",
+   "direct_types": [
+    "CODE",
+    "CODE_PHONE",
+    "CODE_URL",
+    "PERSON",
+    "PERSON_EMAIL"
+   ],
+   "n_direct": 1917,
+   "n_quasi": 3125,
+   "base_risk": 0.14317415586131454
+  },
+  {
+   "kind": "split",
+   "variant": "wide (add city and org)",
+   "direct_types": [
+    "CODE",
+    "CODE_PHONE",
+    "CODE_URL",
+    "LOC_CITY",
+    "LOC_HOUSENUMBER",
+    "LOC_STREET",
+    "LOC_ZIP",
+    "ORG",
+    "PERSON",
+    "PERSON_EMAIL"
+   ],
+   "n_direct": 2908,
+   "n_quasi": 2134,
+   "base_risk": 0.14317415586131454
+  },
+  {
+   "kind": "split",
+   "variant": "person only",
+   "direct_types": [
+    "PERSON"
+   ],
+   "n_direct": 1522,
+   "n_quasi": 3520,
+   "base_risk": 0.14317415586131454
+  }
+ ]
+}
