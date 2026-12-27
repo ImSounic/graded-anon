@@ -1,0 +1,3 @@
+# Keep line endings identical on every platform, so results files do not show up as
+# changed just because they were written on Windows.
+* text=auto eol=lf

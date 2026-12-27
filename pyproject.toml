@@ -30,6 +30,9 @@ baselines = [
     "protobuf>=4",  # transformers needs it to read GLiNER's SentencePiece tokenizer
 ]
 
+# Local front end (app/gui.py)
+gui = ["gradio>=6"]  # app/gui.py uses the Gradio 6 component API
+
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",

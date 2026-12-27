@@ -59,6 +59,12 @@ class ChatClient:
                 r.raise_for_status()
             except httpx.HTTPError as e:
                 last_error = e
+                status = getattr(getattr(e, "response", None), "status_code", None)
+                if status is not None and 400 <= status < 500 and status != 429:
+                    # The server refused the request itself (too long for the context,
+                    # bad schema). Retrying cannot help and costs 75 s of backoff.
+                    detail = getattr(e.response, "text", "")[:300]
+                    raise RuntimeError(f"chat request refused with {status}: {detail}") from e
                 time.sleep(5 * 2 ** attempt)  # 5, 10, 20, 40 s: rides out a server restart
                 continue
             data = r.json()

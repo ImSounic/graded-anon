@@ -33,7 +33,7 @@ def tab_path(split: str) -> Path:
 
 
 def load_tab(split: str) -> list[TabDocument]:
-    with tab_path(split).open() as f:
+    with tab_path(split).open(encoding="utf-8") as f:
         raw = json.load(f)
     return [
         TabDocument(
@@ -64,7 +64,7 @@ def make_dev_split(seed: int = DEV_SPLIT_SEED) -> dict[str, list[str]]:
 
 def load_tab_dev_part(part: str) -> list[TabDocument]:
     """Documents of the `dev_tune` or `dev_calib` half of TAB dev."""
-    split = json.loads(DEV_SPLIT_PATH.read_text())
+    split = json.loads(DEV_SPLIT_PATH.read_text(encoding="utf-8"))
     if part not in ("dev_tune", "dev_calib"):
         raise ValueError(f"unknown dev part {part!r}")
     wanted = set(split[part])

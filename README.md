@@ -7,6 +7,8 @@ Plan and scope: [`docs/PLAN.md`](docs/PLAN.md) · decisions: [`docs/DECISIONS.md
 ## Setup
 
 Requires [uv](https://docs.astral.sh/uv/). Python 3.12 is pinned in `.python-version`.
+**Windows, or setting up from scratch: [`docs/SETUP.md`](docs/SETUP.md)** has the full
+walkthrough and the traps.
 
 ```bash
 uv sync --extra bert --extra baselines   # + PyTorch (TAB weighted precision), spaCy RoBERTa, GLiNER
@@ -97,6 +99,98 @@ saved `responses.jsonl` (`--resume` finishes an interrupted run); on the cluster
 Outputs go to `results/levels/` (not committed). The script also reports whether each direct
 entity got one token, using TAB's coreference.
 
+## The other corpora
+
+`run_baseline_corpus.py` is `run_baseline_tab.py` for any corpus, scoring with the same
+official TAB scorer:
+
+```bash
+uv run python scripts/run_baseline_corpus.py gliner --corpus dialogpii --threshold 0.3
+uv run python scripts/run_baseline_corpus.py presidio_default --corpus ratbench_d1
+uv run python scripts/run_baseline_corpus.py gliner --corpus synthpai --no-score
+```
+
+`--corpus synthpai` always needs `--no-score`: SynthPAI has author profiles but nobody
+marked where in the text those facts show through, so there is nothing to score against.
+Its job is the attacker. `ratbench_d1` is the one RAT-Bench slice worth scoring, 100
+transcripts whose planted values appear word for word 89% of the time; that 89% is a
+ceiling on recall and has to be reported next to any number from it.
+
+`--rescore` recomputes the metrics from saved spans without rerunning the detector, which
+takes seconds instead of an hour.
+
+Precision is **not** comparable between TAB and DialogPII. TAB has a third label, NO_MASK,
+for details explicitly marked as not needing hiding, and a detector that masks them is
+penalised. DialogPII has no such label, so almost anything a detector flags counts as
+correct, which moves weighted precision from around 0.50 to around 0.85 on its own.
+
+## Levels on any corpus
+
+```bash
+uv run python scripts/apply_levels_corpus.py --corpus synthpai --spans gliner_t0.3 \
+    --levels L1 L2 L3 --model Llama-3.1-8B --base-url http://127.0.0.1:8080/v1
+```
+
+Detectors other than the LLM return an entity type and nothing else, so
+`anon.anonymise.identifier_type` decides DIRECT or QUASI before the levels run. This is
+load-bearing: `merge_units` treats an unset identifier type as DIRECT, so feeding raw
+baseline spans to the levels makes every unit DIRECT and L1, L2 and L3 come out
+byte-identical.
+
+## The attacker (RQ2)
+
+Guesses eight attributes of a SynthPAI author from their comments and scores the guesses
+against the true profile. One level per run:
+
+```bash
+uv run python scripts/run_attack_synthpai.py --model Llama-3.1-8B --level original
+uv run python scripts/run_attack_synthpai.py --model Llama-3.1-8B --level L3 \
+    --docs results/levels/synthpai_gliner_t0.3/L3/docs.jsonl
+```
+
+`--resume <responses.jsonl>` finishes an interrupted run from the cache; `--replay` scores a
+saved run without touching a server.
+
+Read the **lift** column, not accuracy. Each attribute also gets a floor: the accuracy of
+always naming the commonest value, under the same matching rules. The attacker scores 0.783
+on sex, which sounds like a bad leak until you see the floor is 0.500, and 0.207 on
+education, which sounds safe until you see the floor is 0.453 and the attacker is therefore
+0.247 *behind* a model that never reads the text. An attribute at or below its floor carries
+no signal and cannot be protected further.
+
+Results for all four conditions are committed under `results/attacks/`.
+
+### A server note
+
+llama.cpp's host prompt cache grows across a few hundred requests and eventually takes the
+GPU out of memory mid-run. Pass `--cache-ram 0`:
+
+```bash
+llama-server -hf bartowski/Meta-Llama-3.1-8B-Instruct-GGUF:IQ4_XS \
+    --port 8080 -c 8192 -ngl 99 --jinja --cache-ram 0
+```
+
+## GUI
+
+```bash
+uv sync --extra gui
+uv run python app/gui.py          # http://127.0.0.1:7860
+```
+
+Three screens: detect, then review only the units conformal routing is unsure about with the
+clock running, then L1, L2 and L3 together. The level is chosen after review because review
+answers whether a unit is an identifier at all, which is the same question at every level.
+The review timer is the H1b review-load measurement.
+
+Two things to know before reading its output. The routing score follows what is running:
+agreement needs most of the five RQ1 detectors to mean anything and is noise with one or
+two, so the LLM's own token probability is used whenever the LLM detector is on. And direct
+identifiers bypass agreement routing by default, because an email or a phone number is found
+by Presidio's patterns and nothing else, so it scores low and would be filed as not worth
+reviewing precisely because it is unambiguous.
+
+L2 needs a running server; L1 and L3 do not.
+
 ## Layout
 
 ```
@@ -104,8 +198,11 @@ src/anon/data/       dataset loaders (TAB so far)
 src/anon/detectors/  detectors with a shared Span type (Presidio, spaCy NER, GLiNER, LLM)
 src/anon/anonymise/  levels L1–L3, LLM generaliser for L2, decision log
 src/anon/llm/        chat client and versioned prompts
+src/anon/attack/     attribute-inference attacker and its scoring, incl. guessing floors
+src/anon/routing/    candidate units, scorers, conformal risk control
 src/anon/eval/       wrapper around TAB's official evaluation.py; pseudonym consistency check
 scripts/             runnable experiments, data download, HPC job scripts
+app/                 local Gradio GUI (detect, review, levels)
 results/tables/      summarised results that go into the paper
 docs/                plan, decisions, proposal, paper outline, research notes
 ```

@@ -28,7 +28,8 @@ LLM_RUN = "llm_Qwen3.5-9B_v3_doc_filt"
 
 
 def load_spans(part: str, run: str) -> dict[str, list[tuple[int, int]]]:
-    raw = json.loads((RESULTS_DIR / "runs" / f"tab_{part}_{run}" / "spans.json").read_text())
+    path = RESULTS_DIR / "runs" / f"tab_{part}_{run}" / "spans.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
     return raw
 
 

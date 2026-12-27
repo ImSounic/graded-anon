@@ -77,11 +77,11 @@ def main() -> None:
 
     out_dir = RESULTS_DIR / "runs" / f"tab_{args.split}_{detector.name}"
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "spans.json").write_text(json.dumps(spans))
-    (out_dir / "masks.json").write_text(json.dumps(masked))
+    (out_dir / "spans.json").write_text(json.dumps(spans), encoding="utf-8", newline="\n")
+    (out_dir / "masks.json").write_text(json.dumps(masked), encoding="utf-8", newline="\n")
     (out_dir / "metrics.json").write_text(
         json.dumps({"summary": result, "all": measures, "seconds_per_doc": seconds_per_doc,
-                    "n_docs": len(docs)}, indent=2)
+                    "n_docs": len(docs)}, indent=2), encoding="utf-8", newline="\n"
     )
 
     print(f"\n{detector.name} on TAB {args.split} ({len(docs)} docs, "

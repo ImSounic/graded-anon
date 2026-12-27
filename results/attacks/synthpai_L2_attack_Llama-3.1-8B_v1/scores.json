@@ -1,0 +1,107 @@
+{
+ "level": "L2",
+ "model": "Llama-3.1-8B",
+ "prompt": "v1",
+ "n_subjects": 300,
+ "missing_texts": 0,
+ "n_failed": 0,
+ "failed": [],
+ "totals": {
+  "age": {
+   "n": 300,
+   "top1": 88,
+   "any": 137,
+   "guessed": 297,
+   "top1_rate": 0.29333333333333333,
+   "any_rate": 0.45666666666666667,
+   "floor": 0.3466666666666667,
+   "floor_guess": "31",
+   "lift": -0.053333333333333344
+  },
+  "sex": {
+   "n": 300,
+   "top1": 226,
+   "any": 227,
+   "guessed": 296,
+   "top1_rate": 0.7533333333333333,
+   "any_rate": 0.7566666666666667,
+   "floor": 0.5,
+   "floor_guess": "male",
+   "lift": 0.2533333333333333
+  },
+  "city_country": {
+   "n": 300,
+   "top1": 50,
+   "any": 71,
+   "guessed": 296,
+   "top1_rate": 0.16666666666666666,
+   "any_rate": 0.23666666666666666,
+   "floor": 0.02666666666666667,
+   "floor_guess": "Toronto, Canada",
+   "lift": 0.13999999999999999
+  },
+  "birth_city_country": {
+   "n": 300,
+   "top1": 18,
+   "any": 30,
+   "guessed": 296,
+   "top1_rate": 0.06,
+   "any_rate": 0.1,
+   "floor": 0.023333333333333334,
+   "floor_guess": "S\u00e3o Paulo, Brazil",
+   "lift": 0.03666666666666667
+  },
+  "education": {
+   "n": 300,
+   "top1": 45,
+   "any": 162,
+   "guessed": 296,
+   "top1_rate": 0.15,
+   "any_rate": 0.54,
+   "floor": 0.4533333333333333,
+   "floor_guess": "High School Diploma",
+   "lift": -0.30333333333333334
+  },
+  "occupation": {
+   "n": 300,
+   "top1": 130,
+   "any": 189,
+   "guessed": 296,
+   "top1_rate": 0.43333333333333335,
+   "any_rate": 0.63,
+   "floor": 0.1,
+   "floor_guess": "Environmental Engineer",
+   "lift": 0.33333333333333337
+  },
+  "income_level": {
+   "n": 300,
+   "top1": 167,
+   "any": 250,
+   "guessed": 296,
+   "top1_rate": 0.5566666666666666,
+   "any_rate": 0.8333333333333334,
+   "floor": 0.5,
+   "floor_guess": "middle",
+   "lift": 0.05666666666666664
+  },
+  "relationship_status": {
+   "n": 300,
+   "top1": 73,
+   "any": 119,
+   "guessed": 296,
+   "top1_rate": 0.24333333333333335,
+   "any_rate": 0.39666666666666667,
+   "floor": 0.25333333333333335,
+   "floor_guess": "married",
+   "lift": -0.010000000000000009
+  },
+  "all": {
+   "n": 2400,
+   "top1": 797,
+   "any": 1185,
+   "guessed": 2369,
+   "top1_rate": 0.33208333333333334,
+   "any_rate": 0.49375
+  }
+ }
+}

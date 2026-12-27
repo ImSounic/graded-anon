@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 
 import numpy as np
 
@@ -75,6 +76,8 @@ def thresholds(docs, target: str, alpha: float, beta: float):
 
 
 def main() -> None:
+    # the tables contain alpha and beta; a cp1252 console (Windows) cannot encode them
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--repeats", type=int, default=1000, help="random 32/32 splits of dev_calib")
     args = ap.parse_args()
@@ -266,11 +269,13 @@ def main() -> None:
     out.append("")
 
     reading = ""
-    if TABLE.exists() and "\n## Reading" in TABLE.read_text():
-        reading = TABLE.read_text()[TABLE.read_text().index("\n## Reading") + 1:]
-    TABLE.write_text("\n".join(out) + ("\n" + reading if reading else ""))
+    if TABLE.exists() and "\n## Reading" in TABLE.read_text(encoding="utf-8"):
+        current = TABLE.read_text(encoding="utf-8")
+        reading = current[current.index("\n## Reading") + 1:]
+    TABLE.write_text("\n".join(out) + ("\n" + reading if reading else ""),
+                     encoding="utf-8", newline="\n")
     THRESHOLDS.parent.mkdir(parents=True, exist_ok=True)
-    THRESHOLDS.write_text(json.dumps(saved, indent=1))
+    THRESHOLDS.write_text(json.dumps(saved, indent=1), encoding="utf-8", newline="\n")
     print("\n".join(out))
     print(f"\nwrote {TABLE} and {THRESHOLDS}")
 
