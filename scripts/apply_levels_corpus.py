@@ -44,6 +44,11 @@ CORPORA = {
     "dialogpii": lambda: load_dialogpii("EN"),
     "ratbench_d1": lambda: [i.document(direct_only=True)
                             for i in load_ratbench("english", difficulties=(1,))],
+    # All 300 English transcripts, for the attacker rather than the detectors: its
+    # gold spans are only reliable at difficulty 1 (see ratbench_d1), so this is
+    # --no-score only, and exists to produce spans the levels can act on.
+    "ratbench": lambda: [i.document(direct_only=True)
+                         for i in load_ratbench("english")],
 }
 
 
