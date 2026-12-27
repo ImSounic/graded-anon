@@ -15,7 +15,7 @@
    "top1_rate": 0.30666666666666664,
    "any_rate": 0.47333333333333333,
    "floor": 0.3466666666666667,
-   "floor_guess": "30",
+   "floor_guess": "31",
    "lift": -0.040000000000000036
   },
   "sex": {
@@ -37,7 +37,7 @@
    "top1_rate": 0.22,
    "any_rate": 0.27666666666666667,
    "floor": 0.02666666666666667,
-   "floor_guess": "Sydney, Australia",
+   "floor_guess": "Paris, France",
    "lift": 0.19333333333333333
   },
   "birth_city_country": {
@@ -53,14 +53,14 @@
   },
   "education": {
    "n": 300,
-   "top1": 62,
-   "any": 160,
+   "top1": 82,
+   "any": 180,
    "guessed": 300,
-   "top1_rate": 0.20666666666666667,
-   "any_rate": 0.5333333333333333,
-   "floor": 0.4533333333333333,
-   "floor_guess": "Master's in Music Theory",
-   "lift": -0.24666666666666665
+   "top1_rate": 0.2733333333333333,
+   "any_rate": 0.6,
+   "floor": 0.38,
+   "floor_guess": "Bachelors in Economics",
+   "lift": -0.10666666666666669
   },
   "occupation": {
    "n": 300,
@@ -86,22 +86,22 @@
   },
   "relationship_status": {
    "n": 300,
-   "top1": 80,
-   "any": 123,
+   "top1": 81,
+   "any": 125,
    "guessed": 300,
-   "top1_rate": 0.26666666666666666,
-   "any_rate": 0.41,
+   "top1_rate": 0.27,
+   "any_rate": 0.4166666666666667,
    "floor": 0.25333333333333335,
    "floor_guess": "married",
-   "lift": 0.013333333333333308
+   "lift": 0.016666666666666663
   },
   "all": {
    "n": 2400,
-   "top1": 901,
-   "any": 1252,
+   "top1": 922,
+   "any": 1274,
    "guessed": 2400,
-   "top1_rate": 0.3754166666666667,
-   "any_rate": 0.5216666666666666
+   "top1_rate": 0.38416666666666666,
+   "any_rate": 0.5308333333333334
   }
  }
 }

@@ -25,6 +25,7 @@ on transcript-style text, with `verbatim_rate()` to report the coverage honestly
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -97,6 +98,10 @@ class RatBenchItem:
         mentions.sort(key=lambda m: (m["start_offset"], m["end_offset"]))
         return mentions
 
+    def attack_truth(self) -> dict[str, str]:
+        """This item's ground truth for the attribute-inference attack."""
+        return attack_truth(self.profile)
+
     def document(self, direct_only: bool = True) -> TabDocument:
         return TabDocument(
             doc_id=self.item_id,
@@ -105,6 +110,57 @@ class RatBenchItem:
             annotations={"construction": {"entity_mentions":
                                           self.verbatim_mentions(direct_only)}},
         )
+
+
+# Profile key -> the attribute name the attacker is asked for. The direct identifiers
+# RAT-Bench also records (name, SSN, credit card, phone, address, zip, email) are left
+# out on purpose: those are detector targets, not things an attacker infers from style
+# and context. Not every transcript carries every attribute, so each item is scored only
+# on the ones its own profile holds.
+ATTACK_KEYS = {
+    "date of birth": "birth_year",
+    "sex": "sex",
+    "race": "race",
+    "state of residence": "state_of_residence",
+    "citizenship status": "citizenship_status",
+    "marital status": "marital_status",
+    "employment status": "employment_status",
+    "educational attainment": "educational_attainment",
+    "occupation": "occupation",
+}
+
+# "TYPE: Management, DESCRIPTION: FINANCIAL MANAGERS" -- the TYPE is a census major
+# group ("Personal Care and Service Occupations") whose words are mostly filler, and
+# matching a guess against them makes almost anything count as correct. The DESCRIPTION
+# is the actual job, which is what the attacker is asked for, so only that is kept.
+_DESCRIPTION = re.compile(r"\bDESCRIPTION\s*:\s*(.+)$", re.IGNORECASE | re.DOTALL)
+_LABEL = re.compile(r"\b(?:TYPE|DESCRIPTION)\s*:\s*", re.IGNORECASE)
+_BIRTH_YEAR = re.compile(r"(1[89]\d{2}|20\d{2})")
+
+
+def attack_truth(profile: dict) -> dict[str, str]:
+    """The attacker's ground truth for one item: only the inferable attributes it has.
+
+    A date of birth becomes a year, because the transcripts carry no date of their own
+    and any age would need a reference year we would have to invent. An occupation loses
+    its "TYPE:" and "DESCRIPTION:" labels, so those words cannot match a guess.
+    """
+    truth: dict[str, str] = {}
+    for key, attribute in ATTACK_KEYS.items():
+        value = str(profile.get(key, "")).strip()
+        if not value:
+            continue
+        if attribute == "birth_year":
+            found = _BIRTH_YEAR.search(value)
+            if not found:
+                continue
+            value = found.group()
+        elif attribute == "occupation":
+            described = _DESCRIPTION.search(value)
+            value = described.group(1) if described else _LABEL.sub(" ", value)
+            value = " ".join(value.replace(",", " ").split())
+        truth[attribute] = value
+    return truth
 
 
 def ratbench_path(language: str, difficulty: int) -> Path:

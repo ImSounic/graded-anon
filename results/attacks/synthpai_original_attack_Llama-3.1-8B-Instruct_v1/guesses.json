@@ -6721,8 +6721,8 @@
      "Culinary school",
      "Bachelors in Hospitality"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -7209,7 +7209,7 @@
      "PhD in Cultural Studies"
     ],
     "top1": false,
-    "any": false,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -7958,7 +7958,7 @@
      "PhD in Art History"
     ],
     "top1": false,
-    "any": false,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -8943,7 +8943,7 @@
      "Diploma in Music"
     ],
     "top1": false,
-    "any": true,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -13359,8 +13359,8 @@
      "Bachelors in Business",
      "No college"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -13486,7 +13486,7 @@
      "Bachelors in Nursing",
      "Diploma in Nursing"
     ],
-    "top1": false,
+    "top1": true,
     "any": true,
     "guessed": true
    },
@@ -13941,8 +13941,8 @@
      "College",
      "University"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -15170,7 +15170,7 @@
      "Diploma in Nursing",
      "Certificate in Nursing"
     ],
-    "top1": false,
+    "top1": true,
     "any": true,
     "guessed": true
    },
@@ -17202,8 +17202,8 @@
      "Bachelors in Education",
      "Teaching Certificate"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -18209,8 +18209,8 @@
     "guesses": [
      "High school"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -20555,8 +20555,8 @@
      "single",
      "married"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    }
   }
@@ -21016,8 +21016,8 @@
     "guesses": [
      "High school"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -21860,7 +21860,7 @@
      "married"
     ],
     "top1": false,
-    "any": false,
+    "any": true,
     "guessed": true
    }
   }
@@ -22414,8 +22414,8 @@
     "guesses": [
      "High school"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -23023,7 +23023,7 @@
      "Diploma"
     ],
     "top1": false,
-    "any": true,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -23749,8 +23749,8 @@
      "College",
      "University"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -25075,8 +25075,8 @@
     "guesses": [
      "High school"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -26048,8 +26048,8 @@
      "Bachelors in Business",
      "No formal education"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -26959,8 +26959,8 @@
     "guesses": [
      "Diploma in Gastronomy"
     ],
-    "top1": true,
-    "any": true,
+    "top1": false,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -29004,8 +29004,8 @@
      "College",
      "University"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -30938,8 +30938,8 @@
      "Bachelors in Communications",
      "Bachelors in Business"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -31932,8 +31932,8 @@
      "Police Academy",
      "Vocational training"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -33652,8 +33652,8 @@
      "Bachelors in Arts",
      "No formal education"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -34475,7 +34475,7 @@
      "Diploma in Art"
     ],
     "top1": false,
-    "any": true,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -34583,8 +34583,8 @@
     "guesses": [
      "High school"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -34691,8 +34691,8 @@
     "guesses": [
      "High school"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -35188,7 +35188,7 @@
      "Vocational training",
      "Diploma"
     ],
-    "top1": false,
+    "top1": true,
     "any": true,
     "guessed": true
    },
@@ -35921,7 +35921,7 @@
      "Vocational training",
      "Diploma"
     ],
-    "top1": false,
+    "top1": true,
     "any": true,
     "guessed": true
    },

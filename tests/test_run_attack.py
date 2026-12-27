@@ -7,10 +7,19 @@ from types import SimpleNamespace
 
 import pytest
 
-spec = importlib.util.spec_from_file_location(
-    "run_attack_synthpai", Path(__file__).parents[1] / "scripts" / "run_attack_synthpai.py")
-runner = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(runner)
+from anon.attack.attacker import AttributeAttacker
+from anon.data.ratbench import RatBenchItem
+
+
+def script(name):
+    path = Path(__file__).parents[1] / "scripts" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+synthpai, ratbench = script("run_attack_synthpai"), script("run_attack_ratbench")
 
 ANSWER = '{"guesses": [{"attribute": "sex", "guesses": ["female"]}]}'
 
@@ -29,18 +38,26 @@ class Server:
                                seconds=1.0, usage={}, reasoning="")
 
 
-@pytest.fixture
-def run(tmp_path, monkeypatch):
-    authors = [SimpleNamespace(author=f"p{i}", text=f"text {i}", attributes={"sex": "female"})
-               for i in range(6)]
-    monkeypatch.setattr(runner, "RESULTS_DIR", tmp_path)
-    monkeypatch.setattr(runner, "load_synthpai_authors", lambda: authors)
-    out = tmp_path / "attacks" / "synthpai_original_attack_m_v1"
+@pytest.fixture(params=["synthpai", "ratbench"])
+def run(request, tmp_path, monkeypatch):
+    """Both scripts, each with six people; they share the loop, so both must pass every test."""
+    if request.param == "synthpai":
+        module, out = synthpai, "synthpai_original_attack_m_v1"
+        people = [SimpleNamespace(author=f"p{i}", text=f"text {i}", attributes={"sex": "female"})
+                  for i in range(6)]
+        monkeypatch.setattr(module, "load_synthpai_authors", lambda: people)
+    else:
+        module, out = ratbench, "ratbench_d123_original_attack_m_ratbench_v1"
+        people = [RatBenchItem(f"p{i}", f"text {i}", "chat", 1, "english", {"sex": "Female"}, {}, {})
+                  for i in range(6)]
+        monkeypatch.setattr(module, "load_ratbench", lambda *a, **k: people)
+    monkeypatch.setattr(module, "RESULTS_DIR", tmp_path)
+    out = tmp_path / "attacks" / out
 
     def go(*args, server=None):
         server = server or Server()
         monkeypatch.setattr("anon.attack.attacker.ChatClient", lambda *a, **k: server)
-        runner.main(["--model", "m", *args])
+        module.main(["--model", "m", *args])
         return server
 
     go.responses, go.scores = out / "responses.jsonl", out / "scores.json"
@@ -84,7 +101,7 @@ def test_unreadable_answers_are_told_apart_from_no_guesses(run, content, finish,
 
 
 def test_sampling_settings_get_their_own_key_and_folder():
-    make = runner.AttributeAttacker
+    make = AttributeAttacker
     messages = [{"role": "user", "content": "x"}]
     plain, low, warm = make("m"), make("m", reasoning_effort="low"), make("m", temperature=1.0)
     assert len({a._key(messages) for a in (plain, low, warm)}) == 3

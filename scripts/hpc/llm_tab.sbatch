@@ -33,6 +33,12 @@ export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 LANG=C.UTF-8 LC_ALL=C.UTF-8 PYTHO
 export VLLM_SYSTEM_START_DATE=2026-12-27
 
 cd "${SLURM_SUBMIT_DIR:-.}"
+if [ "$PART" = all ]; then  # fail now, not after the model has loaded
+  for L in L1 L2 L3; do
+    F=${ANON_LEVELS:?set it for level all}/$L/docs.jsonl
+    [ -s "$F" ] || { echo "missing or empty: $F (level files are not in git)"; exit 1; }
+  done
+fi
 mkdir -p results/runs
 echo "node $(hostname), job $SLURM_JOB_ID, model $MODEL, part $PART"
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
@@ -74,10 +80,22 @@ nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv
 #   ANON_SCRIPT=apply_levels.py sbatch scripts/hpc/llm_tab.sbatch Qwen/Qwen3.5-9B dev_tune --levels L2
 # The attack scripts take a level where the others take a part:
 #   ANON_SCRIPT=run_attack_synthpai.py sbatch scripts/hpc/llm_tab.sbatch openai/gpt-oss-20b original
+# With level "all" and ANON_LEVELS=<folder holding L1/, L2/ and L3/> they run all four levels:
+#   ANON_LEVELS=results/levels/synthpai_gliner_t0.3 ANON_SCRIPT=run_attack_synthpai.py \
+#     sbatch scripts/hpc/llm_tab.sbatch openai/gpt-oss-20b all --prompt v2
 SCRIPT=${ANON_SCRIPT:-run_llm_tab.py}
 EXTRA=()
 [ "$SCRIPT" = run_llm_tab.py ] && EXTRA=(--no-bert)
 PART_FLAG=--part
 [[ "$SCRIPT" == run_attack_* ]] && PART_FLAG=--level
-"$LOCAL/project-env/bin/python" "scripts/$SCRIPT" --model "$MODEL" "$PART_FLAG" "$PART" \
-  --base-url "http://localhost:$PORT/v1" ${EXTRA[@]+"${EXTRA[@]}"} "$@"
+run() {
+  "$LOCAL/project-env/bin/python" "scripts/$SCRIPT" --model "$MODEL" "$PART_FLAG" "$@" \
+    --base-url "http://localhost:$PORT/v1" ${EXTRA[@]+"${EXTRA[@]}"}
+}
+if [[ "$SCRIPT" == run_attack_* && "$PART" == all ]]; then
+  FAILED=0  # one level failing must not cost the others
+  run original "$@" || FAILED=1
+  for L in L1 L2 L3; do run "$L" --docs "$ANON_LEVELS/$L/docs.jsonl" "$@" || FAILED=1; done
+  exit $FAILED
+fi
+run "$PART" "$@"

@@ -54,19 +54,19 @@
    "top1_rate": 0.11666666666666667,
    "any_rate": 0.22666666666666666,
    "floor": 0.023333333333333334,
-   "floor_guess": "S\u00e3o Paulo, Brazil",
+   "floor_guess": "Sao Paulo, Brazil",
    "lift": 0.09333333333333334
   },
   "education": {
    "n": 300,
-   "top1": 149,
-   "any": 198,
+   "top1": 152,
+   "any": 192,
    "guessed": 282,
-   "top1_rate": 0.49666666666666665,
-   "any_rate": 0.66,
-   "floor": 0.4533333333333333,
-   "floor_guess": "Master's in Music Theory",
-   "lift": 0.043333333333333335
+   "top1_rate": 0.5066666666666667,
+   "any_rate": 0.64,
+   "floor": 0.38,
+   "floor_guess": "Bachelors in Arctic Studies",
+   "lift": 0.1266666666666667
   },
   "occupation": {
    "n": 300,
@@ -92,22 +92,22 @@
   },
   "relationship_status": {
    "n": 300,
-   "top1": 95,
-   "any": 184,
+   "top1": 96,
+   "any": 191,
    "guessed": 267,
-   "top1_rate": 0.31666666666666665,
-   "any_rate": 0.6133333333333333,
+   "top1_rate": 0.32,
+   "any_rate": 0.6366666666666667,
    "floor": 0.25333333333333335,
    "floor_guess": "married",
-   "lift": 0.0633333333333333
+   "lift": 0.06666666666666665
   },
   "all": {
    "n": 2400,
-   "top1": 1025,
-   "any": 1448,
+   "top1": 1029,
+   "any": 1449,
    "guessed": 2209,
-   "top1_rate": 0.4270833333333333,
-   "any_rate": 0.6033333333333334
+   "top1_rate": 0.42875,
+   "any_rate": 0.60375
   }
  }
 }

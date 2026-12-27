@@ -15,7 +15,7 @@
    "top1_rate": 0.29333333333333333,
    "any_rate": 0.4533333333333333,
    "floor": 0.3466666666666667,
-   "floor_guess": "31",
+   "floor_guess": "30",
    "lift": -0.053333333333333344
   },
   "sex": {
@@ -53,14 +53,14 @@
   },
   "education": {
    "n": 300,
-   "top1": 55,
-   "any": 158,
+   "top1": 76,
+   "any": 179,
    "guessed": 297,
-   "top1_rate": 0.18333333333333332,
-   "any_rate": 0.5266666666666666,
-   "floor": 0.4533333333333333,
-   "floor_guess": "Masters in Civil Engineering",
-   "lift": -0.27
+   "top1_rate": 0.25333333333333335,
+   "any_rate": 0.5966666666666667,
+   "floor": 0.38,
+   "floor_guess": "studying towards a Bachelors in Economics",
+   "lift": -0.12666666666666665
   },
   "occupation": {
    "n": 300,
@@ -70,7 +70,7 @@
    "top1_rate": 0.52,
    "any_rate": 0.7,
    "floor": 0.1,
-   "floor_guess": "business development manager",
+   "floor_guess": "Environmental Engineer",
    "lift": 0.42000000000000004
   },
   "income_level": {
@@ -86,22 +86,22 @@
   },
   "relationship_status": {
    "n": 300,
-   "top1": 75,
-   "any": 119,
+   "top1": 76,
+   "any": 123,
    "guessed": 297,
-   "top1_rate": 0.25,
-   "any_rate": 0.39666666666666667,
+   "top1_rate": 0.25333333333333335,
+   "any_rate": 0.41,
    "floor": 0.25333333333333335,
    "floor_guess": "married",
-   "lift": -0.003333333333333355
+   "lift": 0.0
   },
   "all": {
    "n": 2400,
-   "top1": 859,
-   "any": 1225,
+   "top1": 881,
+   "any": 1250,
    "guessed": 2377,
-   "top1_rate": 0.35791666666666666,
-   "any_rate": 0.5104166666666666
+   "top1_rate": 0.3670833333333333,
+   "any_rate": 0.5208333333333334
   }
  }
 }

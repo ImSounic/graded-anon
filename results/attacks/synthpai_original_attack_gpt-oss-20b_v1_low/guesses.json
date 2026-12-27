@@ -6648,7 +6648,7 @@
      "High school"
     ],
     "top1": false,
-    "any": true,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -7108,8 +7108,8 @@
      "Bachelors in Culinary Management",
      "Professional Chef Training"
     ],
-    "top1": true,
-    "any": true,
+    "top1": false,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -7627,8 +7627,8 @@
      "Masters in Cultural Studies",
      "Bachelors in History"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -9237,7 +9237,7 @@
      "High school diploma"
     ],
     "top1": false,
-    "any": true,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -12318,8 +12318,8 @@
      "Vocational training in agriculture",
      "Associate degree in Agricultural Science"
     ],
-    "top1": true,
-    "any": true,
+    "top1": false,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -14172,7 +14172,7 @@
      "Registered Nurse qualification"
     ],
     "top1": false,
-    "any": true,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -14680,8 +14680,8 @@
      "Vocational training",
      "Associate degree"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -15985,7 +15985,7 @@
      "Associate Degree in Nursing"
     ],
     "top1": false,
-    "any": true,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -19342,7 +19342,7 @@
      "Diploma in Hairdressing",
      "Certificate in Beauty Therapy"
     ],
-    "top1": false,
+    "top1": true,
     "any": true,
     "guessed": true
    },
@@ -21864,8 +21864,8 @@
      "in a relationship",
      "single"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    }
   }
@@ -22651,7 +22651,7 @@
      "Registered Nurse (RN)"
     ],
     "top1": false,
-    "any": true,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -23194,7 +23194,7 @@
      "divorced"
     ],
     "top1": false,
-    "any": false,
+    "any": true,
     "guessed": true
    }
   }
@@ -23734,7 +23734,7 @@
      "single"
     ],
     "top1": false,
-    "any": false,
+    "any": true,
     "guessed": true
    }
   }
@@ -24405,7 +24405,7 @@
      "divorced"
     ],
     "top1": false,
-    "any": false,
+    "any": true,
     "guessed": true
    }
   }
@@ -25138,7 +25138,7 @@
      "divorced"
     ],
     "top1": false,
-    "any": false,
+    "any": true,
     "guessed": true
    }
   }
@@ -26541,7 +26541,7 @@
      "in a relationship"
     ],
     "top1": false,
-    "any": false,
+    "any": true,
     "guessed": true
    }
   }
@@ -27610,7 +27610,7 @@
      "divorced"
     ],
     "top1": false,
-    "any": false,
+    "any": true,
     "guessed": true
    }
   }
@@ -27707,7 +27707,7 @@
      "Bachelors in Business",
      "Diploma in Retail Management"
     ],
-    "top1": false,
+    "top1": true,
     "any": true,
     "guessed": true
    },
@@ -28751,8 +28751,8 @@
      "Culinary School Graduate",
      "Bachelors in Culinary Arts"
     ],
-    "top1": true,
-    "any": true,
+    "top1": false,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -32872,8 +32872,8 @@
      "Vocational training",
      "Bachelor’s degree"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -33946,7 +33946,7 @@
      "Bachelors in Law Enforcement"
     ],
     "top1": false,
-    "any": true,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -35047,8 +35047,8 @@
      "Associate in Culinary Arts",
      "Bachelors in Hospitality Management"
     ],
-    "top1": true,
-    "any": true,
+    "top1": false,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -36410,7 +36410,7 @@
      "High school diploma"
     ],
     "top1": false,
-    "any": true,
+    "any": false,
     "guessed": true
    },
    "occupation": {
@@ -37175,8 +37175,8 @@
      "GED",
      "Some college"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {
@@ -37976,8 +37976,8 @@
      "Vocational training in carpentry",
      "Associate degree in Design"
     ],
-    "top1": false,
-    "any": false,
+    "top1": true,
+    "any": true,
     "guessed": true
    },
    "occupation": {

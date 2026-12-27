@@ -44,8 +44,13 @@ CORPORA = {
     # No gold spans at all, so --no-score is required: this corpus exists here only to
     # produce spans for the levels, which the attacker is then run against.
     "synthpai": lambda: [a.document() for a in load_synthpai_authors()],
+    # All 300 English transcripts, for the attacker rather than the detectors: its
+    # gold spans are only reliable at difficulty 1 (see ratbench_d1), so this is
+    # --no-score only, and exists to produce spans the levels can act on.
+    "ratbench": lambda: [i.document(direct_only=True)
+                         for i in load_ratbench("english")],
 }
-NO_GOLD = {"synthpai"}
+NO_GOLD = {"synthpai", "ratbench"}
 
 
 def main() -> None:

@@ -130,3 +130,38 @@ def test_aggregate_adds_an_all_row_over_every_attribute():
     assert totals["sex"]["top1_rate"] == 0.5
     assert totals["age"]["top1_rate"] == 0.0
     assert totals["all"]["n"] == 4 and totals["all"]["top1_rate"] == 0.25
+
+
+def test_high_school_diploma_is_not_a_masters():
+    """The needle "ma " used to match inside "diploma", filing every High School
+    Diploma profile under masters: 21 of 300 SynthPAI authors, which moved the
+    education floor from 0.380 to 0.453 and the attacker's lift by 0.14."""
+    from anon.attack.scoring import _education_level
+
+    assert _education_level("High School Diploma") == "high school"
+    assert _education_level("Masters in Gastronomy") == "masters"
+    assert _education_level("MBA") == "masters"
+    assert _education_level("BSc Physics") == "bachelors"
+    assert _education_level("Associate Degree") == "associate"
+
+
+def test_phd_survives_punctuation_stripping():
+    """normalise() turns "Ph.D." into "ph d", so the pattern has to allow the gap."""
+    from anon.attack.scoring import _education_level
+
+    for written in ("PhD in Literature", "Ph.D. in History", "Ph D", "doctorate"):
+        assert _education_level(written) == "phd", written
+
+
+def test_in_relationship_matches_in_a_relationship():
+    """SynthPAI carries both spellings: 30 profiles with the article, 7 without."""
+    assert matches("relationship_status", "in a relationship", "in relationship")
+    assert matches("relationship_status", "in relationship", "in a relationship")
+    assert matches("relationship_status", "dating", "in relationship")
+    assert matches("relationship_status", "partnered", "in relationship")
+
+
+def test_dropping_articles_does_not_merge_distinct_statuses():
+    assert not matches("relationship_status", "single", "in relationship")
+    assert not matches("relationship_status", "married", "in a relationship")
+    assert not matches("relationship_status", "divorced", "widowed")

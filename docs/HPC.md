@@ -47,18 +47,28 @@ rsync -az hpc:projects/ap-nlp/results/runs/<run>/ results/runs/<run>/
 uv run python scripts/run_llm_tab.py --model Qwen/Qwen3.5-9B --part dev_tune --replay results/runs/<run>/responses.jsonl
 ```
 
-### The strong attacker (RQ2)
+### The attackers on SynthPAI and RAT-Bench (RQ2)
+
+One job per model runs the original text and L1-L3 (DECISIONS 2026-12-27):
 
 ```bash
 hf download openai/gpt-oss-20b --exclude "original/*" --exclude "metal/*"   # ~13 GB, head node
-ANON_SCRIPT=run_attack_synthpai.py sbatch scripts/hpc/llm_tab.sbatch openai/gpt-oss-20b original --max-output-tokens 8192 --reasoning-effort low
+hf download meta-llama/Llama-3.1-8B-Instruct --exclude "original/*"         # ~16 GB, needs Meta's approval
+export ANON_SCRIPT=run_attack_synthpai.py ANON_LEVELS=results/levels/synthpai_gliner_t0.3
+sbatch --time=01:45:00 scripts/hpc/llm_tab.sbatch openai/gpt-oss-20b all --prompt v2 --max-output-tokens 8192 --reasoning-effort low
+sbatch --time=03:30:00 scripts/hpc/llm_tab.sbatch meta-llama/Llama-3.1-8B-Instruct all --prompt v2 --max-output-tokens 8192
+unset ANON_SCRIPT ANON_LEVELS   # or the next detector job runs the attack script
 ```
 
-The second argument is the level; L1-L3 also need `--docs results/levels/<run>/<level>/docs.jsonl`.
+For RAT-Bench, set `ANON_SCRIPT=run_attack_ratbench.py`, `--prompt ratbench_v2` and
+`ANON_LEVELS=results/levels/ratbench_gliner_presidio_union_nogen` (DECISIONS 2026-12-26). The level
+files are not in git; `docs` in a run's `scores.json` says which ones it read.
+
+For one level, give it instead of `all`; L1-L3 then also need `--docs <folder>/<level>/docs.jsonl`.
 gpt-oss reasons before it answers and the limit covers both, so 1,024 tokens is too few. At its
-default effort it can repeat itself until the limit, so use `--reasoning-effort low` (DECISIONS
-2026-12-27). A replay or resume needs the same limit, effort and temperature. Download without `--revision`: a pinned download
-leaves no `refs/main`, and the offline compute nodes then cannot find the model.
+default effort it can repeat itself until the limit, so use `--reasoning-effort low`. A replay or
+resume needs the same prompt, limit, effort and temperature. Download without `--revision`: a
+pinned download leaves no `refs/main`, and the offline compute nodes then cannot find the model.
 
 ## Notes
 

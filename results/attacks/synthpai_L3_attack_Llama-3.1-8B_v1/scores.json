@@ -15,7 +15,7 @@
    "top1_rate": 0.28,
    "any_rate": 0.4533333333333333,
    "floor": 0.3466666666666667,
-   "floor_guess": "31",
+   "floor_guess": "30",
    "lift": -0.06666666666666665
   },
   "sex": {
@@ -37,7 +37,7 @@
    "top1_rate": 0.13666666666666666,
    "any_rate": 0.2,
    "floor": 0.02666666666666667,
-   "floor_guess": "Sydney, Australia",
+   "floor_guess": "Toronto, Canada",
    "lift": 0.10999999999999999
   },
   "birth_city_country": {
@@ -53,14 +53,14 @@
   },
   "education": {
    "n": 300,
-   "top1": 31,
-   "any": 146,
+   "top1": 52,
+   "any": 163,
    "guessed": 296,
-   "top1_rate": 0.10333333333333333,
-   "any_rate": 0.4866666666666667,
-   "floor": 0.4533333333333333,
-   "floor_guess": "studying towards a Masters in Spanish",
-   "lift": -0.35
+   "top1_rate": 0.17333333333333334,
+   "any_rate": 0.5433333333333333,
+   "floor": 0.38,
+   "floor_guess": "Bachelors in Economics",
+   "lift": -0.20666666666666667
   },
   "occupation": {
    "n": 300,
@@ -70,7 +70,7 @@
    "top1_rate": 0.38,
    "any_rate": 0.5466666666666666,
    "floor": 0.1,
-   "floor_guess": "Environmental Engineer",
+   "floor_guess": "business development manager",
    "lift": 0.28
   },
   "income_level": {
@@ -86,22 +86,22 @@
   },
   "relationship_status": {
    "n": 300,
-   "top1": 76,
-   "any": 112,
+   "top1": 77,
+   "any": 117,
    "guessed": 296,
-   "top1_rate": 0.25333333333333335,
-   "any_rate": 0.37333333333333335,
+   "top1_rate": 0.25666666666666665,
+   "any_rate": 0.39,
    "floor": 0.25333333333333335,
    "floor_guess": "married",
-   "lift": 0.0
+   "lift": 0.0033333333333332993
   },
   "all": {
    "n": 2400,
-   "top1": 744,
-   "any": 1115,
+   "top1": 766,
+   "any": 1137,
    "guessed": 2371,
-   "top1_rate": 0.31,
-   "any_rate": 0.46458333333333335
+   "top1_rate": 0.31916666666666665,
+   "any_rate": 0.47375
   }
  }
 }
