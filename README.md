@@ -191,11 +191,74 @@ reviewing precisely because it is unambiguous.
 
 L2 needs a running server; L1 and L3 do not.
 
+## Cleaning spans, combining detectors, and measuring guarantees
+
+Six scripts added 24–27 December. Each writes a new run or results file rather than editing
+an existing one, so every input stays reproducible.
+
+**Drop role words from a detector run.** Dialogue corpora break span detectors: RAT-Bench
+transcripts are speaker turns, so 55% of GLiNER's spans there are "doctor", "patient", "I"
+and the like, and because PERSON maps to DIRECT the levels pseudonymise all of them.
+
+```bash
+uv run python scripts/filter_generic_spans.py --corpus ratbench --spans gliner_t0.3
+# -> results/runs/ratbench_gliner_t0.3_nogen/   use as --spans gliner_t0.3_nogen
+```
+
+It refuses to write if it drops any value RAT-Bench planted. Do not use it on DialogPII,
+whose gold annotates professions and relations as entities (see DECISIONS, 24 December).
+
+**Merge two detector runs.** GLiNER misses 93% of SSNs and every card number on RAT-Bench;
+Presidio catches both. The union is the configuration we report there.
+
+```bash
+uv run python scripts/run_baseline_corpus.py presidio_default --corpus ratbench --no-score
+uv run python scripts/union_spans.py --corpus ratbench \
+    --runs gliner_t0.3 presidio_default --name gliner_presidio_union
+uv run python scripts/filter_generic_spans.py --corpus ratbench --spans gliner_presidio_union
+```
+
+**Attack RAT-Bench.** Nine census attributes, five per transcript, scored against
+per-attribute floors. Needs a server for anything but `--replay`.
+
+```bash
+uv run python scripts/run_attack_ratbench.py --model Llama-3.1-8B --level original
+uv run python scripts/run_attack_ratbench.py --model Llama-3.1-8B --level L3 \
+    --docs results/levels/ratbench_gliner_presidio_union_nogen/L3/docs.jsonl
+```
+
+**Does a guarantee survive a change of genre?** Applies TAB-calibrated thresholds to another
+corpus, then recalibrates on it. Reports the base risk and marks an α below it infeasible
+rather than failed.
+
+```bash
+uv run python scripts/route_transfer.py                        # TAB -> DialogPII
+uv run python scripts/route_transfer.py --target ratbench_d1
+```
+
+**How much do the labelling choices decide?** Re-measures the base risk and each detector's
+gold coverage under four definitions of what counts as an identifier, on DialogPII and on
+TAB using TAB's own `NO_MASK` annotations.
+
+```bash
+uv run python scripts/mapping_sensitivity.py
+```
+
+**What does each guarantee cost in review?** Thirteen α values, 30 random half-splits,
+calibrated on one half and measured on the other.
+
+```bash
+uv run python scripts/review_cost_curve.py
+```
+
+All six are CPU-only except the attacker.
+
 ## Layout
 
 ```
-src/anon/data/       dataset loaders (TAB so far)
+src/anon/data/       dataset loaders (TAB, DialogPII, SynthPAI, RAT-Bench)
 src/anon/detectors/  detectors with a shared Span type (Presidio, spaCy NER, GLiNER, LLM)
+                     plus generic_mentions: role words and pronouns to drop
 src/anon/anonymise/  levels L1–L3, LLM generaliser for L2, decision log
 src/anon/llm/        chat client and versioned prompts
 src/anon/attack/     attribute-inference attacker and its scoring, incl. guessing floors
