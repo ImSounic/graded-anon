@@ -47,6 +47,18 @@ rsync -az hpc:projects/ap-nlp/results/runs/<run>/ results/runs/<run>/
 uv run python scripts/run_llm_tab.py --model Qwen/Qwen3.5-9B --part dev_tune --replay results/runs/<run>/responses.jsonl
 ```
 
+### The strong attacker (RQ2)
+
+```bash
+hf download openai/gpt-oss-20b --exclude "original/*" --exclude "metal/*"   # ~13 GB, head node
+ANON_SCRIPT=run_attack_synthpai.py sbatch scripts/hpc/llm_tab.sbatch openai/gpt-oss-20b original --max-output-tokens 8192
+```
+
+The second argument is the level; L1-L3 also need `--docs results/levels/<run>/<level>/docs.jsonl`.
+gpt-oss reasons before it answers and the limit covers both, so 1,024 tokens is too few. A replay
+or resume needs the same `--max-output-tokens`. Download without `--revision`: a pinned download
+leaves no `refs/main`, and the offline compute nodes then cannot find the model.
+
 ## Notes
 
 - Jobs go to partition `dmb` (Sounic's research-group account). `students` only admits the Slurm account `students` and `main` had multi-day queues. The job asks for one Lovelace GPU (L40 or L40S, 48 GB) so all reported timings come from one GPU class; smoke tests can override with `--gres=gpu:1 --constraint="l40|l40s|a40|rtx6000pro"`.

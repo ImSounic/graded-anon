@@ -29,6 +29,9 @@ export PATH=$HOME/.local/bin:$PATH
 # (download them on the head node first). UTF-8 so vLLM's log banner does not crash logging.
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 LANG=C.UTF-8 LC_ALL=C.UTF-8 PYTHONIOENCODING=utf-8
 
+# vLLM writes the date into gpt-oss's system prompt; fix it so runs on different days match.
+export VLLM_SYSTEM_START_DATE=2026-12-27
+
 cd "${SLURM_SUBMIT_DIR:-.}"
 mkdir -p results/runs
 echo "node $(hostname), job $SLURM_JOB_ID, model $MODEL, part $PART"
@@ -45,9 +48,11 @@ unpack() {  # unpack $HOME/envs/$1.tar.zst unless this node already has that ver
 ( flock 9; unpack vllm-env; unpack project-env ) 9> "$LOCAL/.unpack.lock"
 echo "environments ready after $SECONDS s"
 
+# Vision-language models: keep the image and video encoders off. gpt-oss is text only.
+SERVE=()
+[[ "$MODEL" == */gpt-oss-* ]] || SERVE=(--limit-mm-per-prompt '{"image": 0, "video": 0}')
 "$LOCAL/vllm-env/bin/vllm" serve "$MODEL" --port "$PORT" --max-model-len 16384 \
-  --gpu-memory-utilization 0.90 --seed 0 --max-logprobs 5 \
-  --limit-mm-per-prompt '{"image": 0, "video": 0}' \
+  --gpu-memory-utilization 0.90 --seed 0 --max-logprobs 5 ${SERVE[@]+"${SERVE[@]}"} \
   > "results/runs/vllm-$SLURM_JOB_ID.log" 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
@@ -63,8 +68,12 @@ echo "vLLM ready after $SECONDS s"
 nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv
 # ANON_SCRIPT picks another script that takes --model/--part/--base-url, e.g.
 #   ANON_SCRIPT=apply_levels.py sbatch scripts/hpc/llm_tab.sbatch Qwen/Qwen3.5-9B dev_tune --levels L2
+# The attack scripts take a level where the others take a part:
+#   ANON_SCRIPT=run_attack_synthpai.py sbatch scripts/hpc/llm_tab.sbatch openai/gpt-oss-20b original
 SCRIPT=${ANON_SCRIPT:-run_llm_tab.py}
 EXTRA=()
 [ "$SCRIPT" = run_llm_tab.py ] && EXTRA=(--no-bert)
-"$LOCAL/project-env/bin/python" "scripts/$SCRIPT" --model "$MODEL" --part "$PART" \
+PART_FLAG=--part
+[[ "$SCRIPT" == run_attack_* ]] && PART_FLAG=--level
+"$LOCAL/project-env/bin/python" "scripts/$SCRIPT" --model "$MODEL" "$PART_FLAG" "$PART" \
   --base-url "http://localhost:$PORT/v1" ${EXTRA[@]+"${EXTRA[@]}"} "$@"
