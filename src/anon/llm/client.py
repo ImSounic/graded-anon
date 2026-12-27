@@ -25,6 +25,7 @@ class ChatResult:
     model: str
     seconds: float
     usage: dict
+    reasoning: str = ""  # what a reasoning model wrote before its answer
 
 
 class ChatClient:
@@ -36,7 +37,8 @@ class ChatClient:
         self.http = httpx.Client(timeout=timeout)
 
     def chat(self, messages: list[dict], schema: dict, max_tokens: int = 2048,
-             temperature: float = 0.0, seed: int = 0) -> ChatResult:
+             temperature: float = 0.0, seed: int = 0,
+             reasoning_effort: str | None = None) -> ChatResult:
         body = {
             "model": self.model,
             "messages": messages,
@@ -51,6 +53,8 @@ class ChatClient:
             },
             "chat_template_kwargs": {"enable_thinking": False},
         }
+        if reasoning_effort:  # only for models that take one (gpt-oss: low, medium, high)
+            body["reasoning_effort"] = reasoning_effort
         last_error = None
         for attempt in range(self.retries):
             started = time.perf_counter()
@@ -78,5 +82,6 @@ class ChatClient:
                 model=data.get("model", self.model),
                 seconds=time.perf_counter() - started,
                 usage=data.get("usage", {}),
+                reasoning=choice["message"].get("reasoning") or "",
             )
         raise RuntimeError(f"chat request failed after {self.retries} attempts: {last_error}")

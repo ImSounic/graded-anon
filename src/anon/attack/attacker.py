@@ -94,8 +94,11 @@ class Attack:
 class AttributeAttacker:
     def __init__(self, model: str, base_url: str | None = None, prompt_version: str = "v1",
                  max_output_tokens: int = 1024, cache: dict[str, dict] | None = None,
-                 offline: bool = False):
+                 offline: bool = False, temperature: float = TEMPERATURE,
+                 reasoning_effort: str | None = None):
         self.model = model
+        self.temperature = temperature
+        self.reasoning_effort = reasoning_effort
         self.client = ChatClient(model, base_url) if base_url else ChatClient(model)
         self.prompt_version = prompt_version
         self.system_prompt = load_prompt(prompt_version)
@@ -104,11 +107,17 @@ class AttributeAttacker:
         self.offline = offline  # replay only: a missing response is an error, never a call
         self.records: list[dict] = []
         self.name = f"attack_{model.split('/')[-1]}_{prompt_version}"
+        if reasoning_effort:
+            self.name += f"_{reasoning_effort}"
+        if temperature != TEMPERATURE:
+            self.name += f"_t{temperature:g}"
 
     def _key(self, messages: list[dict]) -> str:
+        # The effort joins the key only when it is set, so runs saved without one still replay.
+        effort = [self.reasoning_effort] if self.reasoning_effort else []
         return hashlib.sha1(json.dumps([self.model, self.prompt_version, SCHEMA,
-                                        self.max_output_tokens, TEMPERATURE,
-                                        messages]).encode()).hexdigest()
+                                        self.max_output_tokens, self.temperature,
+                                        messages, *effort]).encode()).hexdigest()
 
     def _ask(self, messages: list[dict]) -> dict:
         key = self._key(messages)
@@ -117,10 +126,13 @@ class AttributeAttacker:
         if self.offline:
             raise KeyError("attack not in the replay cache; settings differ from the saved run")
         result = self.client.chat(messages, SCHEMA, max_tokens=self.max_output_tokens,
-                                  temperature=TEMPERATURE)
+                                  temperature=self.temperature,
+                                  reasoning_effort=self.reasoning_effort)
         record = {"key": key, "model": result.model, "prompt": self.prompt_version,
                   "content": result.content, "finish_reason": result.finish_reason,
                   "seconds": result.seconds, "usage": result.usage}
+        if result.reasoning:
+            record["reasoning"] = result.reasoning
         self.cache[key] = record
         return record
 

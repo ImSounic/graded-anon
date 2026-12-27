@@ -26,7 +26,7 @@ class Server:
         if self.calls > self.alive:
             raise RuntimeError("server gone")
         return SimpleNamespace(content=self.content, finish_reason=self.finish, model="m",
-                               seconds=1.0, usage={})
+                               seconds=1.0, usage={}, reasoning="")
 
 
 @pytest.fixture
@@ -81,3 +81,30 @@ def test_unreadable_answers_are_told_apart_from_no_guesses(run, content, finish,
     run(server=Server(content=content, finish=finish))
     s = json.loads(run.scores.read_text())
     assert (s["n_truncated"], s["n_unreadable"], s["n_no_guesses"]) == expected
+
+
+def test_sampling_settings_get_their_own_key_and_folder():
+    make = runner.AttributeAttacker
+    messages = [{"role": "user", "content": "x"}]
+    plain, low, warm = make("m"), make("m", reasoning_effort="low"), make("m", temperature=1.0)
+    assert len({a._key(messages) for a in (plain, low, warm)}) == 3
+    assert [a.name for a in (plain, low, warm)] == ["attack_m_v1", "attack_m_v1_low", "attack_m_v1_t1"]
+
+
+@pytest.mark.parametrize("mode", ["--resume", "--replay"])
+def test_a_partial_copy_cannot_replace_a_fuller_file(run, tmp_path, mode):
+    run()
+    before = run.responses.read_bytes()
+    copy = tmp_path / "partial.jsonl"
+    copy.write_bytes(b"".join(before.splitlines(keepends=True)[:2]))
+    with pytest.raises(SystemExit, match="would lose"):
+        run(mode, str(copy))
+    assert run.responses.read_bytes() == before
+
+
+def test_resume_survives_a_line_cut_inside_a_character(run):
+    run()
+    lines = run.responses.read_bytes().splitlines(keepends=True)
+    run.responses.write_bytes(b"".join(lines[:5]) + '{"key": "é'.encode()[:-1])
+    assert run("--resume", str(run.responses)).calls == 1
+    assert len(run.responses.read_text().splitlines()) == 6

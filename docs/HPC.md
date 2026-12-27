@@ -51,12 +51,13 @@ uv run python scripts/run_llm_tab.py --model Qwen/Qwen3.5-9B --part dev_tune --r
 
 ```bash
 hf download openai/gpt-oss-20b --exclude "original/*" --exclude "metal/*"   # ~13 GB, head node
-ANON_SCRIPT=run_attack_synthpai.py sbatch scripts/hpc/llm_tab.sbatch openai/gpt-oss-20b original --max-output-tokens 8192
+ANON_SCRIPT=run_attack_synthpai.py sbatch scripts/hpc/llm_tab.sbatch openai/gpt-oss-20b original --max-output-tokens 8192 --reasoning-effort low
 ```
 
 The second argument is the level; L1-L3 also need `--docs results/levels/<run>/<level>/docs.jsonl`.
-gpt-oss reasons before it answers and the limit covers both, so 1,024 tokens is too few. A replay
-or resume needs the same `--max-output-tokens`. Download without `--revision`: a pinned download
+gpt-oss reasons before it answers and the limit covers both, so 1,024 tokens is too few. At its
+default effort it can repeat itself until the limit, so use `--reasoning-effort low` (DECISIONS
+2026-12-27). A replay or resume needs the same limit, effort and temperature. Download without `--revision`: a pinned download
 leaves no `refs/main`, and the offline compute nodes then cannot find the model.
 
 ## Notes

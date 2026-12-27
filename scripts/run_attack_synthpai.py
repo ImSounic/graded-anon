@@ -47,15 +47,31 @@ def load_texts(level: str, docs: Path | None, authors) -> dict[str, str]:
     return texts
 
 
+def load_saved(path: Path) -> dict[str, dict]:
+    """key -> saved answer; skips a line cut off by an interrupted run, even mid-character."""
+    saved: dict[str, dict] = {}
+    with path.open("rb") as f:
+        for line in f:
+            try:
+                record = json.loads(line.decode("utf-8"))
+            except ValueError:  # broken JSON or broken UTF-8
+                continue
+            saved[record["key"]] = record
+    return saved
+
+
 def open_responses(path: Path, cache: dict[str, dict]):
     """Open a run's responses for appending, with every saved answer already in the file.
+
+    Refuses if the file holds answers that `cache` lacks, for example after a replay of
+    another level's file, because replacing it would lose them.
 
     The saved answers go to a temporary file that then takes the old one's place, so a run
     that stops early or never matches them cannot lose any.
     """
-    if not cache and path.exists() and path.stat().st_size:
-        raise SystemExit(f"{path} already holds answers; continue it with --resume, or keep "
-                         f"it and write elsewhere with --tag")
+    if path.exists() and path.stat().st_size and (not cache or load_saved(path).keys() - cache.keys()):
+        raise SystemExit(f"{path} already holds answers this run would lose; continue that "
+                         f"file with --resume, or keep it and write elsewhere with --tag")
     part = path.with_name(path.name + ".part")
     with part.open("w", encoding="utf-8", newline="\n") as f:
         for record in cache.values():
@@ -89,6 +105,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--max-output-tokens", type=int, default=1024,
                         help="answer limit, reasoning included; part of the cache key, so a "
                              "replay needs the value of the saved run")
+    parser.add_argument("--temperature", type=float, default=0.0)
+    parser.add_argument("--reasoning-effort", default=None, choices=("low", "medium", "high"),
+                        help="for reasoning models such as gpt-oss")
     args = parser.parse_args(argv)
 
     authors = load_synthpai_authors()[: args.limit]
@@ -97,17 +116,13 @@ def main(argv: list[str] | None = None) -> None:
     cache: dict[str, dict] = {}
     saved = args.replay or args.resume
     if saved:  # read fully before the output file, possibly the same path, is reopened
-        with open(saved, encoding="utf-8") as f:
-            for line in f:
-                try:
-                    record = json.loads(line)
-                except json.JSONDecodeError:  # last line cut off by an interrupted run
-                    continue
-                cache[record["key"]] = record
+        cache = load_saved(Path(saved))
 
     attacker = AttributeAttacker(args.model, base_url=args.base_url,
                                  prompt_version=args.prompt, cache=cache,
                                  max_output_tokens=args.max_output_tokens,
+                                 temperature=args.temperature,
+                                 reasoning_effort=args.reasoning_effort,
                                  offline=bool(args.replay))
 
     out_dir = RESULTS_DIR / "attacks" / f"synthpai_{args.level}_{attacker.name}{args.tag}"
@@ -115,7 +130,8 @@ def main(argv: list[str] | None = None) -> None:
         keys = {attacker._key(build_messages(attacker.system_prompt, t)) for t in texts.values()}
         if not keys & set(cache):
             raise SystemExit(f"no answer in {saved} matches these settings; use the saved run's "
-                             f"--model, --prompt, --docs and --max-output-tokens")
+                             f"--model, --prompt, --docs, --max-output-tokens, --temperature "
+                             f"and --reasoning-effort")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     per_person, scored, missing, failed, consecutive = [], [], 0, [], 0
@@ -186,6 +202,7 @@ def main(argv: list[str] | None = None) -> None:
                     "n_subjects": len(scored), "missing_texts": missing,
                     "n_failed": len(failed), "failed": failed,
                     "max_output_tokens": args.max_output_tokens,
+                    "temperature": args.temperature, "reasoning_effort": args.reasoning_effort,
                     "n_truncated": truncated,
                     "n_unreadable": unreadable, "n_no_guesses": no_guesses,
                     "totals": totals}, indent=1),
