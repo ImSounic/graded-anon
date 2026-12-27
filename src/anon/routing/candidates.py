@@ -134,16 +134,39 @@ def load_spans(part: str, run: str) -> dict[str, list]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def load_candidates(part: str, detectors: tuple[str, ...] = DETECTORS,
+def candidates_from(docs: list[TabDocument], run_prefix: str,
+                    detectors: tuple[str, ...] = BASELINES,
                     llm_run: str = LLM_RUN) -> list[DocCandidates]:
-    """Units and gold mentions of every document in `dev_tune` or `dev_calib`."""
-    runs = {d: load_spans(part, llm_run if d == "llm" else d) for d in detectors}
+    """Units and gold mentions for any corpus whose detector runs are on disk.
+
+    `run_prefix` names the runs: "tab_dev_calib" reads results/runs/tab_dev_calib_<detector>,
+    "dialogpii" reads results/runs/dialogpii_<detector>. Documents the runs do not cover are
+    skipped rather than counted as empty, which would quietly flatter the miss rate.
+    """
+    runs = {}
+    for d in detectors:
+        name = llm_run if d == "llm" else d
+        path = RESULTS_DIR / "runs" / f"{run_prefix}_{name}" / "spans.json"
+        if not path.exists():
+            raise FileNotFoundError(
+                f"no run for detector {d!r} on {run_prefix!r} ({path}). Routing needs the"
+                f" same detectors on both corpora, or the agreement score means different"
+                f" things on each.")
+        runs[d] = json.loads(path.read_text(encoding="utf-8"))
     out = []
-    for doc in load_tab_dev_part(part):
+    for doc in docs:
+        if not any(doc.doc_id in runs[d] for d in detectors):
+            continue
         gold = gold_mentions(doc)
         units = build_units({d: runs[d].get(doc.doc_id, []) for d in detectors}, gold)
         out.append(DocCandidates(doc.doc_id, units, gold))
     return out
+
+
+def load_candidates(part: str, detectors: tuple[str, ...] = DETECTORS,
+                    llm_run: str = LLM_RUN) -> list[DocCandidates]:
+    """Units and gold mentions of every document in `dev_tune` or `dev_calib`."""
+    return candidates_from(load_tab_dev_part(part), f"tab_{part}", detectors, llm_run)
 
 
 def catch_scores(doc: DocCandidates) -> list[float]:
