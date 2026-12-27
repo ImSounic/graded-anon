@@ -51,6 +51,10 @@ echo "environments ready after $SECONDS s"
 # Vision-language models: keep the image and video encoders off. gpt-oss is text only.
 SERVE=()
 [[ "$MODEL" == */gpt-oss-* ]] || SERVE=(--limit-mm-per-prompt '{"image": 0, "video": 0}')
+# The attackers' JSON is compact: with free whitespace Llama-3.1-8B wrote blanks until the token
+# limit for 8 of 300 people. Not for the detector, whose settings are frozen (DECISIONS 2026-12-09).
+[[ "${ANON_SCRIPT:-}" == run_attack_* ]] && SERVE+=(--structured-outputs-config
+  '{"backend": "xgrammar", "disable_any_whitespace": true}')
 "$LOCAL/vllm-env/bin/vllm" serve "$MODEL" --port "$PORT" --max-model-len 16384 \
   --gpu-memory-utilization 0.90 --seed 0 --max-logprobs 5 ${SERVE[@]+"${SERVE[@]}"} \
   > "results/runs/vllm-$SLURM_JOB_ID.log" 2>&1 &

@@ -40,14 +40,16 @@ def test_no_more_than_three_guesses_are_kept():
     assert len(got["age"]) == MAX_GUESSES
 
 
-def test_the_prompt_names_every_attribute_it_asks_for():
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_the_prompt_names_every_attribute_it_asks_for(version):
     # whole words: "income" would otherwise pass on "income_level"
-    words = set(re.findall(r"[a-z_]+", load_prompt("v1")))
+    words = set(re.findall(r"[a-z_]+", load_prompt(version)))
     assert set(ATTRIBUTES) <= words
 
 
-def test_the_prompt_asks_for_nothing_that_is_not_scored():
-    words = set(re.findall(r"^- ([a-z_]+):", load_prompt("v1"), re.M))
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_the_prompt_asks_for_nothing_that_is_not_scored(version):
+    words = set(re.findall(r"^- ([a-z_]+):", load_prompt(version), re.M))
     assert words == set(ATTRIBUTES)
 
 
