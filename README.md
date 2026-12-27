@@ -256,8 +256,9 @@ All six are CPU-only except the attacker.
 
 ## Thematic coding (RQ2, usefulness)
 
-Do people still assign the same themes after anonymisation? Three coders, 30 DialogPII
-transcripts, the codes and rules in `docs/codebook.md`.
+Does a transcript still get the same themes after anonymisation? Three AI coders (open models)
+code 30 DialogPII transcripts in every form, and three people code six of them to check the AI
+coders. Codes and rules: `docs/codebook.md`.
 
 ```bash
 # the levels, from the GLiNER and Presidio spans (L2 needs a server, see docs/HPC.md)
@@ -270,12 +271,19 @@ uv run python scripts/apply_levels_corpus.py --corpus dialogpii \
     --spans gliner_presidio_union_clean --levels L1 L3
 
 uv run python scripts/make_coding_sheets.py --pilot    # data/coding/pilot/<name>.xlsx
+uv run python app/coding_page.py <name> --pilot        # fill in a sheet in the browser
 uv run python scripts/coding_agreement.py --pilot      # agreement per code and pair
-uv run python scripts/make_coding_sheets.py            # data/coding/<name>.xlsx
-uv run python scripts/coding_agreement.py              # results/tables/coding_agreement.md
+
+# after the codebook is frozen
+uv run python scripts/make_coding_sheets.py --sample   # data/coding/sample/<name>.xlsx
+uv run python app/coding_page.py <name> --sample
+# scripts/run_ai_coding.py runs on the cluster, see docs/HPC.md
+uv run python scripts/ai_coding_agreement.py results/coding/practice_* --practice  # which models take part
+uv run python scripts/ai_coding_agreement.py results/coding/main_*          # agreement per level
+uv run python scripts/ai_coding_agreement.py results/coding/main_* --human  # AI coders vs people
 ```
 
-Make the main sheets once, on one computer, and commit them: `manifest.json` beside them is
+Make the sheets once, on one computer, and commit them: `manifest.json` beside them is
 the key the analysis uses. A started sheet is not overwritten, but the script only sees the
 computer it runs on.
 
@@ -289,6 +297,7 @@ src/anon/anonymise/  levels L1–L3, LLM generaliser for L2, decision log
 src/anon/llm/        chat client and versioned prompts
 src/anon/attack/     attribute-inference attacker and its scoring, incl. guessing floors
 src/anon/coding.py   thematic coding: who codes what, the sheets, Cohen's kappa
+src/anon/ai_coding.py  the AI coders: instructions from the codebook, one turn per request
 src/anon/routing/    candidate units, scorers, conformal risk control
 src/anon/eval/       wrapper around TAB's official evaluation.py; pseudonym consistency check
 scripts/             runnable experiments, data download, HPC job scripts

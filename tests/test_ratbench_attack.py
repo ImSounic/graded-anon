@@ -148,3 +148,9 @@ def test_synthpai_schema_is_unchanged():
     enum = SCHEMA["properties"]["guesses"]["items"]["properties"]["attribute"]["enum"]
     assert enum == ["age", "sex", "city_country", "birth_city_country", "education",
                     "occupation", "income_level", "relationship_status"]
+
+
+def test_require_all_asks_for_every_attribute_and_leaves_saved_runs_alone():
+    items = build_schema(ATTRIBUTES, require_all=True)["properties"]["guesses"]
+    assert items["minItems"] == items["maxItems"] == len(ATTRIBUTES)
+    assert "minItems" not in build_schema(ATTRIBUTES)["properties"]["guesses"]

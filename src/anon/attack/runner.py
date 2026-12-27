@@ -107,6 +107,8 @@ def attack_parser(prompt: str) -> argparse.ArgumentParser:
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--reasoning-effort", default=None, choices=("low", "medium", "high"),
                         help="for reasoning models such as gpt-oss")
+    parser.add_argument("--require-all", action="store_true",
+                        help="the answer must hold one item per attribute")
     return parser
 
 
@@ -125,7 +127,8 @@ def run_attack(args: argparse.Namespace, corpus: str, subjects: list[Subject], r
                                  max_output_tokens=args.max_output_tokens,
                                  temperature=args.temperature,
                                  reasoning_effort=args.reasoning_effort,
-                                 offline=bool(args.replay), attributes=attributes)
+                                 offline=bool(args.replay), attributes=attributes,
+                                 require_all=args.require_all)
 
     out_dir = results_dir / "attacks" / f"{corpus}_{args.level}_{attacker.name}{args.tag}"
     if saved:
@@ -133,7 +136,7 @@ def run_attack(args: argparse.Namespace, corpus: str, subjects: list[Subject], r
         if not keys & set(cache):
             raise SystemExit(f"no answer in {saved} matches these settings; use the saved run's "
                              f"--model, --prompt, --docs, --max-output-tokens, --temperature "
-                             f"and --reasoning-effort")
+                             f"--reasoning-effort and --require-all")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     per_person, scored, missing, failed, consecutive = [], [], 0, [], 0
@@ -206,6 +209,7 @@ def run_attack(args: argparse.Namespace, corpus: str, subjects: list[Subject], r
                     "n_failed": len(failed), "failed": failed,
                     "max_output_tokens": args.max_output_tokens,
                     "temperature": args.temperature, "reasoning_effort": args.reasoning_effort,
+                    "require_all": args.require_all,
                     "n_truncated": truncated,
                     "n_unreadable": unreadable, "n_no_guesses": no_guesses,
                     "totals": totals}, indent=1),

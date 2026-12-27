@@ -22,9 +22,6 @@ from itertools import permutations
 from pathlib import Path
 
 import numpy as np
-from openpyxl import Workbook, load_workbook
-from openpyxl.styles import Alignment, Font, PatternFill
-from openpyxl.worksheet.datavalidation import DataValidation
 
 CODERS = ("sounic", "anusha", "gopi")
 LEVELS = ("L1", "L2", "L3")
@@ -77,6 +74,19 @@ def make_design(doc_ids: list[str], seed: int = SEED) -> list[dict]:
             for (doc_id, level), order in zip(slots, orders, strict=True)]
 
 
+def human_sample(doc_ids: list[str], seed: int = SEED) -> list[dict]:
+    """The six transcripts that people code to check the AI coders.
+
+    One coder gets each at L2, the other two get the original; everyone has L2 twice.
+    """
+    rng = random.Random(f"{seed}-sample")
+    ids = [d for scenario in SCENARIOS
+           for d in rng.sample(sorted(x for x in doc_ids if f"_{scenario}_" in x
+                                      and x not in DRAFTING), 3)]
+    return [{"doc_id": d, "level": "L2", "anonymised": coder}
+            for d, coder in zip(ids, CODERS * 2, strict=True)]
+
+
 def reading_order(design: list[dict], coder: str, seed: int = SEED) -> list[tuple[str, str]]:
     """(doc_id, form) for one coder, in an order that keeps practice and tiring off the levels.
 
@@ -106,7 +116,7 @@ def turns(text: str) -> list[tuple[str, str]]:
     return [tuple(line.split(": ", 1)) for line in text.split("\n")]
 
 
-def _digest(rows: list[tuple]) -> str:
+def digest(rows: list[tuple]) -> str:
     """Fingerprint of a transcript's (turn, speaker, text) rows, blind to spacing."""
     plain = [[int(n), str(who), " ".join(str(said).split())] for n, who, said in rows]
     return hashlib.sha1(json.dumps(plain).encode()).hexdigest()[:12]
@@ -119,6 +129,10 @@ def write_sheet(path: Path, transcripts: list[tuple[str, str, str]], codes: list
     The coder sees only "T01", "T02", ...: which form a transcript is in is not printed. The
     returned key, kept in manifest.json, says what each one is.
     """
+    from openpyxl import Workbook  # here, not at the top: the cluster jobs have no openpyxl
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.worksheet.datavalidation import DataValidation
+
     columns = [*codes, NONE]
     book = Workbook()
     sheet = book.active
@@ -130,7 +144,7 @@ def write_sheet(path: Path, transcripts: list[tuple[str, str, str]], codes: list
     for place, (doc_id, form, text) in enumerate(transcripts, start=1):
         name = f"T{place:02d}"
         rows = [(n, who, said) for n, (who, said) in enumerate(turns(text), start=1)]
-        key.append({"id": name, "doc_id": doc_id, "form": form, "digest": _digest(rows),
+        key.append({"id": name, "doc_id": doc_id, "form": form, "digest": digest(rows),
                     "turns": [n for n, who, _ in rows if who == PARTICIPANT]})
         for number, speaker, said in rows:
             sheet.append([name, number, speaker, said])
@@ -167,6 +181,8 @@ def read_sheet(path: Path, codes: list[str], key: list[dict]) -> tuple[dict, lis
 
     `codes` and `key` are what the sheet was made with, from manifest.json.
     """
+    from openpyxl import load_workbook
+
     rows = load_workbook(path, read_only=True)["coding"].iter_rows(values_only=True)
     header = list(next(rows))
     expected = [*INFO, *codes, NONE, "note"]
@@ -200,7 +216,7 @@ def read_sheet(path: Path, codes: list[str], key: list[dict]) -> tuple[dict, lis
             problems.append(f"{where}: {NONE} and a code are both marked")
         coded[name][turn] = found - {NONE}
     for name, k in by_id.items():
-        if sorted(coded[name]) != k["turns"] or _digest(seen[name]) != k["digest"]:
+        if sorted(coded[name]) != k["turns"] or digest(seen[name]) != k["digest"]:
             problems.append(f"{name}: rows are missing or changed, or the sheet was made "
                             "from other texts")
     return {(k["doc_id"], k["form"]): coded[name] for name, k in by_id.items()}, problems
@@ -208,6 +224,8 @@ def read_sheet(path: Path, codes: list[str], key: list[dict]) -> tuple[dict, lis
 
 def is_started(path: Path) -> bool:
     """Whether anyone has typed anything in the code or note columns."""
+    from openpyxl import load_workbook
+
     rows = load_workbook(path, read_only=True)["coding"].iter_rows(min_row=2, values_only=True)
     return any(v not in (None, "") for row in rows for v in row[len(INFO):])
 

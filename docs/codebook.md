@@ -4,15 +4,16 @@
 
 ## What we are measuring
 
-Whether a researcher still assigns the same themes to a transcript after it has been anonymised. We code 30 DialogPII transcripts, 15 therapy sessions and 15 medical interviews. Each transcript is coded three times, by three different people:
+Whether a transcript still gets the same themes after it has been anonymised. The material is 30 DialogPII transcripts, 15 therapy sessions and 15 medical interviews.
 
-| Coding | Text | Used for |
+| Who | Codes what | Used for |
 |---|---|---|
-| original | the original transcript | the reference |
-| second | the same original transcript | the ceiling: how far two people agree when nothing is hidden |
-| anonymised | the transcript at L1, L2 or L3 | the agreement at that level |
+| Three AI coders (open models) | all 30 transcripts, as original and at L1, L2 and L3 | the agreement at each level, and the ceiling: two models on the same originals |
+| The three of us | 6 of those transcripts: each is coded as original by two of us and at L2 by the third | the check that the AI coders code like people, and whether L2 costs people agreement too |
 
-Nobody codes the same transcript twice. Each level gets 10 transcripts, and each of us does 10 transcripts in each of the three roles.
+The proposal said that the three of us code everything; our supervisor agreed to this change (`docs/DECISIONS.md`, 27 December 2026). The paper and the report call the AI coders AI coders.
+
+The rules 1 to 5 and the codes below are given to the AI coders word for word.
 
 ## How to code
 
@@ -38,7 +39,7 @@ What the participant feels or notices in the body, including sleep, appetite and
 Diagnoses, medication, allergies, tests, operations, hospital stays, doctors who treated them, and illness in the family.
 
 - Yes: "Now I'm on tablets for it"
-- Not: the symptom itself (`SYMPTOMS`).
+- Not: the symptom itself (`SYMPTOMS`); only saying that there is no illness, allergy or medication. Something absent counts for `SYMPTOMS` only.
 
 ### `COURSE`: how the problem developed
 
@@ -99,12 +100,12 @@ What the participant wants to change, hopes for, or expects or asks from the con
 
 ## Steps
 
-1. **Read** this document.
-2. **Pilot.** Everyone codes the four pilot transcripts alone, in `data/coding/pilot/`. The codebook quotes none of them.
+1. **Read** this document and the [worked example](coding_example.md).
+2. **Pilot.** Everyone codes the four pilot transcripts alone, in `data/coding/pilot/`. The codebook quotes none of them. Code in Excel, or in the browser with `uv run python app/coding_page.py <name> --pilot`; both fill in the same file.
 3. **Compare** with `uv run python scripts/coding_agreement.py --pilot`, discuss the codes with low agreement, and change the definitions. Save the output in the decision log first.
-4. **Freeze.** Write the date at the top, log it in `docs/DECISIONS.md`, and let one person make the sheets for the real coding and commit them. Do not make them again after that.
-5. **Code** your own sheet in `data/coding/`. Share it only when all three are finished.
-6. **Analyse** with `uv run python scripts/coding_agreement.py`.
+4. **Freeze.** Write the date at the top and log it in `docs/DECISIONS.md`. Then one person makes the sheets for the human sample with `scripts/make_coding_sheets.py --sample` and commits them, and the AI coders run on the 30 transcripts (`docs/HPC.md`).
+5. **Code the sample.** Everyone codes their sheet in `data/coding/sample/` alone, carefully, without help from an AI tool and before looking at any AI coding: `uv run python app/coding_page.py <name> --sample`. Use the page and not Excel, because it shows the conversation only up to the turn you code, as the AI coders see it. Share it only when all three are finished.
+6. **Analyse** with `scripts/ai_coding_agreement.py`: first `--practice`, which decides which AI coders take part, then the agreement per level, and with `--human` the check against people.
 
 ## Where this comes from
 

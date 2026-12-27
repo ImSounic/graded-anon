@@ -44,7 +44,7 @@ Background: [research report](research/2026-11-11-topic3-literature-research.md)
 | Routing | Confidence per span (token probability, detector agreement); conformal risk control on a TAB dev calibration split |
 | Attackers | Llama-3.1-8B (weak) · gpt-oss-20b (strong); both different families from the anonymisers |
 | RQ1 metrics | Review load (spans, minutes) vs α; empirical miss rate vs bound; calibration error; TAB ER_di, ER_qi, WP; DialogPII F1; RAT-Bench leakage; s/doc, memory |
-| RQ2 metrics | SynthPAI attacker accuracy (both attackers); RAT-Bench re-identification; WP; thematic-coding agreement (κ) on ~30 DialogPII transcripts vs inter-coder ceiling |
+| RQ2 metrics | SynthPAI attacker accuracy (both attackers); RAT-Bench re-identification; WP; thematic-coding agreement (κ) of three AI coders on 30 DialogPII transcripts vs their own ceiling, checked against three people on 6 of them (agreed by Minsi, DECISIONS 2026-12-27) |
 | Statistics | Bootstrap 95% CIs; paired bootstrap; temperature 0; frozen configs |
 
 ## 3. Hour budget per student (140 h)
@@ -98,7 +98,7 @@ With the draft due 15 Jan there is little room. Only if M1 is met early and the 
 | LLMs memorised ECHR cases (inflates TAB) | Report synthetic sets alongside TAB |
 | Indirect-identifier labels are subjective | TAB multi-annotator metrics; report human agreement as ceiling |
 | Attacker circularity | Attackers from different families than the anonymisers |
-| Coders remember originals | Nobody codes the same transcript twice; inter-coder ceiling on originals |
+| Coders remember originals | Nobody codes the same transcript twice; AI coders get every request without memory of other forms |
 | LLM confidences unusable | Fall back to detector agreement as the score; report calibration either way |
 | Hours run out | Writing starts W1; cut list in §6 |
 | Draft deadline (15 Jan) only one week after the break | Levels built in W2–W3 in parallel with RQ1; attackers set up before the break |

@@ -13,7 +13,14 @@ export PATH=$HOME/.local/bin:$PATH HF_HOME=$HOME/hf_cache
 Copy the project from a laptop (the repo has no shared remote yet):
 
 ```bash
-rsync -az --delete --exclude .venv --exclude data/raw --exclude results/runs ./ hpc:projects/ap-nlp/
+rsync -az --exclude .venv --exclude data/raw --exclude results ./ hpc:projects/ap-nlp/
+```
+
+Do not add `--delete`: results that exist only on the cluster would be removed. The folders under
+`results/levels/` that a job reads go up separately, for example:
+
+```bash
+rsync -azR --ignore-existing results/levels/dialogpii_gliner_presidio_union_clean hpc:projects/ap-nlp/
 ```
 
 Then on the cluster head node (it has internet; compute nodes do not):
@@ -56,7 +63,7 @@ hf download openai/gpt-oss-20b --exclude "original/*" --exclude "metal/*"   # ~1
 hf download meta-llama/Llama-3.1-8B-Instruct --exclude "original/*"         # ~16 GB, needs Meta's approval
 export ANON_SCRIPT=run_attack_synthpai.py ANON_LEVELS=results/levels/synthpai_gliner_t0.3
 sbatch --time=01:45:00 scripts/hpc/llm_tab.sbatch openai/gpt-oss-20b all --prompt v2 --max-output-tokens 8192 --reasoning-effort low
-sbatch --time=03:30:00 scripts/hpc/llm_tab.sbatch meta-llama/Llama-3.1-8B-Instruct all --prompt v2 --max-output-tokens 8192
+sbatch --time=03:30:00 scripts/hpc/llm_tab.sbatch meta-llama/Llama-3.1-8B-Instruct all --prompt v2 --max-output-tokens 8192 --require-all
 unset ANON_SCRIPT ANON_LEVELS   # or the next detector job runs the attack script
 ```
 
@@ -64,10 +71,13 @@ For RAT-Bench, set `ANON_SCRIPT=run_attack_ratbench.py`, `--prompt ratbench_v2` 
 `ANON_LEVELS=results/levels/ratbench_gliner_presidio_union_nogen` (DECISIONS 2026-12-26). The level
 files are not in git; `docs` in a run's `scores.json` says which ones it read.
 
+`--require-all` makes the answer hold every attribute. Llama-3.1-8B needs it: with compact JSON it
+otherwise answers with an empty list for everyone.
+
 For one level, give it instead of `all`; L1-L3 then also need `--docs <folder>/<level>/docs.jsonl`.
 gpt-oss reasons before it answers and the limit covers both, so 1,024 tokens is too few. At its
 default effort it can repeat itself until the limit, so use `--reasoning-effort low`. A replay or
-resume needs the same prompt, limit, effort and temperature. Download without `--revision`: a
+resume needs the same prompt, limit, effort, temperature and `--require-all`. Download without `--revision`: a
 pinned download leaves no `refs/main`, and the offline compute nodes then cannot find the model.
 
 ### L2 for the thematic coding (DialogPII)
@@ -80,6 +90,30 @@ ANON_SCRIPT=apply_levels_corpus.py sbatch --time=01:15:00 scripts/hpc/llm_tab.sb
 ```
 
 The texts end up in `results/levels/dialogpii_gliner_presidio_union_clean/L2/`.
+
+### The AI coders (RQ2, usefulness)
+
+Only once the codebook is frozen (`docs/codebook.md`). `all` runs the ten practice transcripts and
+then the thirty of the study; `practice` without `--levels` only tries a model:
+
+```bash
+export ANON_SCRIPT=run_ai_coding.py LV=results/levels/dialogpii_gliner_presidio_union_clean
+sbatch scripts/hpc/llm_tab.sbatch meta-llama/Llama-3.1-8B-Instruct all --levels $LV
+sbatch scripts/hpc/llm_tab.sbatch Qwen/Qwen3.5-9B all --levels $LV
+sbatch scripts/hpc/llm_tab.sbatch openai/gpt-oss-20b all --levels $LV --reasoning-effort low --max-output-tokens 8192
+unset ANON_SCRIPT LV
+```
+
+Submit a job again to continue a run that stopped. Then copy the outputs and the L2 texts back;
+the analysis checks that people and models had the same texts:
+
+```bash
+rsync -az hpc:projects/ap-nlp/results/coding/ results/coding/
+L2=results/levels/dialogpii_gliner_presidio_union_clean/L2 && rsync -az hpc:projects/ap-nlp/$L2/ $L2/
+```
+
+`scripts/ai_coding_agreement.py results/coding/practice_* --practice` then decides which models take
+part; the main analysis refuses to run before that, or with other models.
 
 ## Notes
 

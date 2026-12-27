@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 from anon.llm.client import ChatClient
@@ -41,12 +41,16 @@ RATBENCH_ATTRIBUTES = ("birth_year", "sex", "race", "state_of_residence",
 MAX_GUESSES = 3
 TEMPERATURE = 0.0
 
-def build_schema(attributes: tuple[str, ...] = ATTRIBUTES) -> dict:
+def build_schema(attributes: tuple[str, ...] = ATTRIBUTES, require_all: bool = False) -> dict:
     """The JSON schema the server forces the answer into, for one attribute set.
 
     Key order matters: the cache key is a sha1 over this dict, so a reordering would
     silently invalidate every saved run.
+
+    `require_all` asks for one item per attribute. Without it Llama-3.1-8B answered
+    {"guesses":[]} for everyone once the JSON had to be compact (DECISIONS 2026-12-27).
     """
+    count = {"minItems": len(attributes), "maxItems": len(attributes)} if require_all else {}
     return {
         "type": "object",
         "additionalProperties": False,
@@ -64,6 +68,7 @@ def build_schema(attributes: tuple[str, ...] = ATTRIBUTES) -> dict:
                                     "minItems": 1, "maxItems": MAX_GUESSES},
                     },
                 },
+                **count,
             }
         },
     }
@@ -116,9 +121,9 @@ class AttributeAttacker:
                  max_output_tokens: int = 1024, cache: dict[str, dict] | None = None,
                  offline: bool = False, temperature: float = TEMPERATURE,
                  reasoning_effort: str | None = None,
-                 attributes: tuple[str, ...] = ATTRIBUTES):
+                 attributes: tuple[str, ...] = ATTRIBUTES, require_all: bool = False):
         self.attributes = attributes
-        self.schema = build_schema(attributes)
+        self.schema = build_schema(attributes, require_all)
         self.model = model
         self.temperature = temperature
         self.reasoning_effort = reasoning_effort
@@ -134,6 +139,8 @@ class AttributeAttacker:
             self.name += f"_{reasoning_effort}"
         if temperature != TEMPERATURE:
             self.name += f"_t{temperature:g}"
+        if require_all:
+            self.name += "_all"
 
     def _key(self, messages: list[dict]) -> str:
         # The effort joins the key only when it is set, so runs saved without one still replay.

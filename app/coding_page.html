@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding</title>
+<style>
+:root { color-scheme: light dark;
+  --bg: light-dark(#f6f6f4, #191a1c); --card: light-dark(#fff, #232528);
+  --ink: light-dark(#1d1f22, #ececea); --soft: light-dark(#5d6168, #a4a8ae);
+  --line: light-dark(#dcdcd7, #3a3d42); --now: light-dark(#fff4c7, #45401f);
+  --on: light-dark(#17563f, #8fd8b8); --onbg: light-dark(#e2f2ea, #1d3a2e);
+  --bad: light-dark(#a32020, #ff9d94); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+header { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line);
+  padding: 10px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+header strong { font-size: 17px; }
+progress { flex: 1; min-width: 120px; height: 8px; accent-color: var(--on); }
+#status { color: var(--soft); min-width: 5em; }
+#lost { width: 100%; margin: 0; max-height: 30vh; overflow: auto; white-space: pre-wrap; font: inherit; }
+#status.bad { color: var(--bad); font-weight: 600; }
+main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px;
+  max-width: 1500px; margin: 0 auto; padding: 20px; align-items: start; }
+#talk { max-height: calc(100vh - 100px); overflow-y: auto; padding-right: 6px; }
+.turn { margin: 0 0 10px; padding: 8px 12px; border-radius: 8px; color: var(--soft); }
+.turn b { display: block; font-size: 13px; font-weight: 600; }
+.turn.them { background: var(--card); cursor: pointer; }
+.turn.now { background: var(--now); color: var(--ink); font-size: 18px; cursor: default; }
+.turn small { color: var(--on); }
+button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, .turn:focus-visible { outline: 3px solid var(--on); outline-offset: 1px; }
+#codes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px; margin-bottom: 10px; }
+.code { display: grid; grid-template-columns: 14px 1fr; gap: 0 8px; padding: 6px 10px; line-height: 1.35; align-content: start; text-align: left; }
+.code kbd { font: 13px ui-monospace, monospace; color: var(--soft); padding-top: 3px; }
+.code span { display: block; font-size: 13px; color: var(--soft); }
+.code[aria-pressed=true] { background: var(--onbg); border-color: var(--on); }
+.code[aria-pressed=true] b { color: var(--on); }
+.code ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; color: var(--soft); }
+body:not(.examples) .code ul { display: none; }
+textarea { width: 100%; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 12px; margin: 6px 0 12px; }
+nav { display: flex; gap: 8px; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--bg); padding: 8px 0; }
+#next { background: var(--on); color: var(--bg); border-color: var(--on); font-weight: 600; }
+.hint { color: var(--soft); font-size: 14px; }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } #talk { max-height: 45vh; } }
+</style>
+</head>
+<body>
+<header>
+  <strong id="where">Loading…</strong>
+  <progress id="bar" max="1" value="0" aria-label="Rows done"></progress>
+  <span id="count"></span>
+  <span id="status" role="status"></span>
+  <button id="retry" hidden></button>
+  <pre id="lost" hidden></pre>
+</header>
+<main>
+  <section id="talk" aria-label="Conversation"></section>
+  <section aria-label="Codes">
+    <div id="codes"></div>
+    <label for="note">Note, if you doubt</label>
+    <textarea id="note" rows="1"></textarea>
+    <nav>
+      <button id="back">Back</button>
+      <button id="next">Next</button>
+      <button id="open">Next row without a mark</button>
+      <button id="more" aria-pressed="false">Show examples</button>
+    </nav>
+    <p class="hint">Keys: 1 to 9 and 0 for the codes, N for none, Enter or → for next, ← for back.
+      Everything is saved as you go. Click an earlier answer to change it.</p>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const make = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+let data, todo, at = 0, busy = false, stuck = false, timer;
+const unsaved = new Set();
+
+const status = (text, bad = false) => { $("status").textContent = text; $("status").className = bad ? "bad" : ""; };
+// Without the invisible characters a paste can bring along, which a sheet cannot hold.
+const clean = text => text.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]/gu, "").trim();
+const same = (a, b) => clean(a.note) === clean(b.note) && [...a.marks].sort().join() === [...b.marks].sort().join();
+
+// One save at a time, always of what the row holds now. When one fails, everything stays on
+// screen and waits: nothing else can be done until it is saved or the page is loaded again.
+function save(row) {
+  if (row) unsaved.add(row);
+  if (!busy && !stuck) busy = true, run();
+}
+
+async function run() {
+  while (unsaved.size) {
+    const [row] = unsaved, now = { marks: [...row.marks], note: clean(row.note) };
+    if (same(now, row.saved)) { unsaved.delete(row); continue; }
+    status("Saving…");
+    let answer, error;
+    try {
+      answer = await fetch("/mark", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sheet: data.sheet, at: { row: row.row, transcript: row.transcript, turn: row.turn }, was: row.saved, now }) });
+      if (!answer.ok) error = (await answer.json()).error;
+    } catch { error = "The program has stopped. Start it again first."; }
+    if (error) { busy = false; stop(error, answer?.status === 409); return; }
+    row.saved = now;
+    if (same(row, now)) unsaved.delete(row);
+  }
+  busy = false;
+  status("Saved");
+}
+
+function stop(error, conflict) {
+  stuck = true;
+  document.querySelector("main").inert = true;
+  status(`Not saved. ${error}`, true);
+  $("retry").hidden = false;
+  $("retry").textContent = conflict ? "Load the sheet again" : "Try again";
+  $("lost").hidden = !conflict;
+  $("lost").textContent = "Loading again drops these changes. Copy what you want to keep:\n" + [...unsaved]
+    .map(r => `${r.transcript}, "${r.text.slice(0, 50)}…": ${r.marks.join(", ") || "no mark"}${r.note ? ` (note: ${r.note})` : ""}`).join("\n");
+  $("retry").onclick = () => {
+    if (conflict) { unsaved.clear(); location.reload(); return; }
+    stuck = false;
+    document.querySelector("main").inert = false;
+    $("retry").hidden = true;
+    save();
+  };
+}
+
+function toggle(code) {
+  if (stuck) return;
+  const row = todo[at];
+  if (row.marks.includes(code)) row.marks = row.marks.filter(c => c !== code);
+  else if (code === data.none) row.marks = [code];
+  else row.marks = [...row.marks.filter(c => c !== data.none), code];
+  save(row);
+  show(false);
+}
+
+function keepNote() {
+  clearTimeout(timer);
+  if (!same(todo[at], todo[at].saved)) save(todo[at]);
+  else if (!busy) unsaved.delete(todo[at]);
+}
+
+function go(to) {
+  if (stuck) return;
+  keepNote();
+  at = Math.max(0, Math.min(todo.length - 1, to));
+  show(true);
+}
+
+function nextOpen() {
+  const n = todo.length;
+  for (let i = 1; i <= n; i++) if (!todo[(at + i) % n].marks.length) return go((at + i) % n);
+  keepNote();
+  if (!unsaved.size) status("Every row has a mark. You are done.");
+}
+
+function show(moved) {
+  const row = todo[at], ids = [...new Set(todo.map(r => r.transcript))];
+  const done = todo.filter(r => r.marks.length).length;
+  $("where").textContent = `${data.part ? `${data.part}, ` : ""}${data.coder}: ${row.transcript} (${ids.indexOf(row.transcript) + 1} of ${ids.length})`;
+  $("bar").max = todo.length; $("bar").value = done;
+  $("count").textContent = `${done} of ${todo.length} rows`;
+  $("talk").replaceChildren(...data.rows.filter(r => r.transcript === row.transcript && r.row <= row.row).map(r => {
+    const p = make("div", "turn" + (r.coded ? " them" : "") + (r === row ? " now" : ""));
+    p.append(make("b", "", r.coded ? "Participant" : "Interviewer"), r.text);
+    if (r.coded && r !== row) {
+      p.append(make("br"), make("small", "", r.marks.join(", ") || "no mark yet"));
+      p.tabIndex = 0;
+      p.onclick = () => go(todo.indexOf(r));
+      p.onkeydown = e => { if (e.key === "Enter") { e.stopPropagation(); p.onclick(); } };
+    }
+    return p;
+  }));
+  if (moved) { $("talk").scrollTop = $("talk").scrollHeight; $("note").value = row.note; }
+  for (const b of $("codes").children) b.setAttribute("aria-pressed", row.marks.includes(b.dataset.code));
+  $("back").disabled = at === 0;
+  $("next").disabled = at === todo.length - 1;
+}
+
+async function load() {
+  const r = await fetch("/state");
+  const got = await r.json();
+  if (!r.ok) throw new Error(got.error);
+  data = got;
+  todo = data.rows.filter(r => r.coded);
+  for (const row of todo) row.saved = { marks: [...row.marks], note: row.note };
+  const none = { code: data.none, name: "none of these", text: "Greetings, thanks, plain yes or no, or details given for the file.", examples: [] };
+  $("codes").replaceChildren(...[...data.codes, none].map((c, i) => {
+    const b = make("button", "code"), body = make("div");
+    b.dataset.code = c.code;
+    const list = make("ul");
+    list.append(...c.examples.map(x => make("li", "", x)));
+    body.append(make("b", "", c.code), ` ${c.name}`, make("span", "", c.text), list);
+    b.append(make("kbd", "", c.code === data.none ? "N" : i < 9 ? i + 1 : i === 9 ? 0 : ""), body);
+    b.onclick = () => toggle(c.code);
+    return b;
+  }));
+  at = Math.max(0, todo.findIndex(r => !r.marks.length));
+  show(true);
+}
+
+$("next").onclick = () => go(at + 1);
+$("back").onclick = () => go(at - 1);
+$("open").onclick = nextOpen;
+$("note").oninput = () => {
+  todo[at].note = $("note").value;
+  unsaved.add(todo[at]);
+  clearTimeout(timer);
+  timer = setTimeout(keepNote, 500);
+};
+$("note").onchange = keepNote;
+addEventListener("beforeunload", e => { if (unsaved.size) e.preventDefault(); });
+$("more").onclick = () => {
+  const on = document.body.classList.toggle("examples");
+  $("more").setAttribute("aria-pressed", on);
+  $("more").textContent = on ? "Hide examples" : "Show examples";
+};
+document.addEventListener("keydown", e => {
+  // A held Enter must not press the code button that still has the focus.
+  if (e.repeat && e.key === "Enter" && e.target !== $("note")) e.preventDefault();
+  if (!todo || stuck || e.target === $("note") || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const digit = "1234567890".indexOf(e.key);
+  if (digit >= 0 && data.codes[digit]) toggle(data.codes[digit].code);
+  else if (e.key.toLowerCase() === "n") toggle(data.none);
+  else if (e.key === "ArrowRight" || (e.key === "Enter" && !e.target.closest("nav, header"))) go(at + 1);
+  else if (e.key === "ArrowLeft") go(at - 1);
+  else return;
+  e.preventDefault();
+});
+load().catch(e => status(e instanceof TypeError ? "The program has stopped." : e.message, true));
+</script>
+</body>
+</html>

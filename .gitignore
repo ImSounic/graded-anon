@@ -20,3 +20,6 @@ results/levels/
 *.aux
 *.out
 *.synctex.gz
+
+# Left behind if the coding page stops in the middle of a save
+data/coding/**/.*.part.xlsx

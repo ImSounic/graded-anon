@@ -1,10 +1,16 @@
 """Make the coding sheets for the thematic coding of DialogPII (RQ2, usefulness).
 
     uv run python scripts/make_coding_sheets.py --pilot
+    uv run python scripts/make_coding_sheets.py --sample
     uv run python scripts/make_coding_sheets.py
 
+`--sample` writes data/coding/sample/<coder>.xlsx: the human check on the AI coders, the same
+six transcripts for everyone, each at L2 for one coder and as original for the other two. It
+needs the levels under results/levels (copy L2 from the cluster, docs/HPC.md), and a frozen codebook before anyone starts.
+
 The first writes data/coding/pilot/<coder>.xlsx: the four pilot transcripts, the same for
-everyone. The second writes data/coding/<coder>.xlsx, thirty transcripts per coder in
+everyone. The last is the earlier all-human design, no longer used
+(DECISIONS 2026-12-27). It writes data/coding/<coder>.xlsx, thirty transcripts per coder in
 their own order, and needs L1, L2 and L3 of DialogPII under results/levels. Beside the
 sheets goes manifest.json, the key to which transcript and form each "T01" is; the analysis
 needs it and coders should not open it. The selection and assignment are written to
@@ -18,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 
 from anon import DATA_DIR, RESULTS_DIR
 from anon.coding import (
@@ -28,6 +35,7 @@ from anon.coding import (
     SCENARIOS,
     SEED,
     codebook_codes,
+    human_sample,
     is_started,
     make_design,
     reading_order,
@@ -38,6 +46,7 @@ from anon.data.dialogpii import load_dialogpii
 
 CODEBOOK = DATA_DIR.parent / "docs" / "codebook.md"
 SPLIT = DATA_DIR / "splits" / "dialogpii_coding.json"
+SAMPLE = DATA_DIR / "splits" / "dialogpii_human_sample.json"
 SHEETS = DATA_DIR / "coding"
 
 
@@ -63,7 +72,9 @@ def load_levels(folder, design, originals) -> dict[tuple[str, str], str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--pilot", action="store_true", help="only the pilot sheets")
+    part = parser.add_mutually_exclusive_group()
+    part.add_argument("--pilot", action="store_true", help="only the pilot sheets")
+    part.add_argument("--sample", action="store_true", help="the human check on the AI coders")
     parser.add_argument("--levels", default="dialogpii_gliner_presidio_union_clean",
                         help="folder under results/levels")
     args = parser.parse_args()
@@ -74,6 +85,17 @@ def main() -> None:
     if args.pilot:
         folder = SHEETS / "pilot"
         sheets = {c: [(d, "original", originals[d]) for d in PILOT] for c in CODERS}
+    elif args.sample:
+        folder = SHEETS / "sample"
+        sample = human_sample(list(originals))
+        texts = load_levels(RESULTS_DIR / "levels" / args.levels, sample, originals)
+        texts |= {(d, "original"): t for d, t in originals.items()}
+        sheets = {}
+        for c in CODERS:
+            order = random.Random(f"{SEED}-sample-{c}").sample(sample, len(sample))
+            forms = [(d["doc_id"], d["level"] if d["anonymised"] == c else "original")
+                     for d in order]
+            sheets[c] = [(*key, texts[key]) for key in forms]
     else:
         folder = SHEETS
         texts = load_levels(RESULTS_DIR / "levels" / args.levels, design, originals)
@@ -86,6 +108,9 @@ def main() -> None:
     if started:
         raise SystemExit(f"{folder}: {', '.join(started)} already started; nothing written")
 
+    if args.sample:
+        SAMPLE.write_text(json.dumps({"seed": SEED, "sample": sample}, indent=1) + "\n",
+                          encoding="utf-8", newline="\n")
     SPLIT.write_text(json.dumps({
         "source": "DialogPII English, original dialogs; docs/codebook.md",
         "seed": SEED, "drafting": DRAFTING, "pilot": PILOT, "coding": design}, indent=1) + "\n",
