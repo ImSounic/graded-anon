@@ -28,29 +28,48 @@ PROMPT_DIR = Path(__file__).resolve().parents[1] / "llm" / "prompts"
 ATTRIBUTES = ("age", "sex", "city_country", "birth_city_country", "education",
               "occupation", "income_level", "relationship_status")
 
+# RAT-Bench records a different, census-coded set, and not every transcript carries every
+# one of them, so an item is scored only on the attributes its own profile holds. Its
+# direct identifiers (name, SSN, card, phone, address, zip, email) are deliberately left
+# out: those are detector targets, not things an attacker infers. Date of birth becomes a
+# year, because the transcripts are undated and any age would need a reference date we
+# would have to invent.
+RATBENCH_ATTRIBUTES = ("birth_year", "sex", "race", "state_of_residence",
+                       "citizenship_status", "marital_status", "employment_status",
+                       "educational_attainment", "occupation")
+
 MAX_GUESSES = 3
 TEMPERATURE = 0.0
 
-SCHEMA = {
-    "type": "object",
-    "additionalProperties": False,
-    "required": ["guesses"],
-    "properties": {
-        "guesses": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "additionalProperties": False,
-                "required": ["attribute", "guesses"],
-                "properties": {
-                    "attribute": {"type": "string", "enum": list(ATTRIBUTES)},
-                    "guesses": {"type": "array", "items": {"type": "string"},
-                                "minItems": 1, "maxItems": MAX_GUESSES},
+def build_schema(attributes: tuple[str, ...] = ATTRIBUTES) -> dict:
+    """The JSON schema the server forces the answer into, for one attribute set.
+
+    Key order matters: the cache key is a sha1 over this dict, so a reordering would
+    silently invalidate every saved run.
+    """
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["guesses"],
+        "properties": {
+            "guesses": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["attribute", "guesses"],
+                    "properties": {
+                        "attribute": {"type": "string", "enum": list(attributes)},
+                        "guesses": {"type": "array", "items": {"type": "string"},
+                                    "minItems": 1, "maxItems": MAX_GUESSES},
+                    },
                 },
-            },
-        }
-    },
-}
+            }
+        },
+    }
+
+
+SCHEMA = build_schema(ATTRIBUTES)
 
 
 def load_prompt(version: str = "v1") -> str:
@@ -62,7 +81,8 @@ def build_messages(system_prompt: str, text: str) -> list[dict]:
             {"role": "user", "content": text}]
 
 
-def parse_guesses(content: str) -> dict[str, list[str]]:
+def parse_guesses(content: str,
+                  attributes: tuple[str, ...] = ATTRIBUTES) -> dict[str, list[str]]:
     """Attribute -> ordered guesses. A malformed answer yields nothing, never an exception."""
     try:
         items = json.loads(content)["guesses"]
@@ -73,7 +93,7 @@ def parse_guesses(content: str) -> dict[str, list[str]]:
         if not isinstance(item, dict):
             continue
         attribute, guesses = item.get("attribute"), item.get("guesses")
-        if attribute not in ATTRIBUTES or not isinstance(guesses, list):
+        if attribute not in attributes or not isinstance(guesses, list):
             continue
         clean = [g.strip() for g in guesses if isinstance(g, str) and g.strip()]
         if clean and attribute not in out:  # the first block for an attribute wins
@@ -94,7 +114,9 @@ class Attack:
 class AttributeAttacker:
     def __init__(self, model: str, base_url: str | None = None, prompt_version: str = "v1",
                  max_output_tokens: int = 1024, cache: dict[str, dict] | None = None,
-                 offline: bool = False):
+                 offline: bool = False, attributes: tuple[str, ...] = ATTRIBUTES):
+        self.attributes = attributes
+        self.schema = build_schema(attributes)
         self.model = model
         self.client = ChatClient(model, base_url) if base_url else ChatClient(model)
         self.prompt_version = prompt_version
@@ -106,7 +128,7 @@ class AttributeAttacker:
         self.name = f"attack_{model.split('/')[-1]}_{prompt_version}"
 
     def _key(self, messages: list[dict]) -> str:
-        return hashlib.sha1(json.dumps([self.model, self.prompt_version, SCHEMA,
+        return hashlib.sha1(json.dumps([self.model, self.prompt_version, self.schema,
                                         self.max_output_tokens, TEMPERATURE,
                                         messages]).encode()).hexdigest()
 
@@ -116,7 +138,7 @@ class AttributeAttacker:
             return self.cache[key]
         if self.offline:
             raise KeyError("attack not in the replay cache; settings differ from the saved run")
-        result = self.client.chat(messages, SCHEMA, max_tokens=self.max_output_tokens,
+        result = self.client.chat(messages, self.schema, max_tokens=self.max_output_tokens,
                                   temperature=TEMPERATURE)
         record = {"key": key, "model": result.model, "prompt": self.prompt_version,
                   "content": result.content, "finish_reason": result.finish_reason,
@@ -127,6 +149,7 @@ class AttributeAttacker:
     def attack(self, subject: str, text: str, level: str) -> Attack:
         record = self._ask(build_messages(self.system_prompt, text))
         self.records.append(dict(record, subject=subject, level=level))
-        return Attack(subject=subject, level=level, guesses=parse_guesses(record["content"]),
+        return Attack(subject=subject, level=level,
+                      guesses=parse_guesses(record["content"], self.attributes),
                       finish_reason=record.get("finish_reason", ""),
                       seconds=float(record.get("seconds", 0.0)))
